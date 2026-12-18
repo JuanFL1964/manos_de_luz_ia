@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Solo pueden entrar los correos de esta lista.
+    // Para dar acceso a alguien: créale el usuario en Authentication
+    // y añade aquí su correo, entre comillas y separado por comas.
+    function autorizado() {
+      return request.auth != null
+        && request.auth.token.email in [
+          'jfilgueras@gmail.com'
+        ];
+    }
+
+    match /{document=**} {
+      allow read, write: if autorizado();
+    }
+  }
+}

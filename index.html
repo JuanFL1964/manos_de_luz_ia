@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Manos de Luz - Gestión</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; color: #1e293b; padding-bottom: 80px; }
+.header-container { position: sticky; top: 0; z-index: 100; }
+.header { background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%); color: white; padding: 20px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+.header h1 { font-size: 1.5rem; margin-bottom: 5px; }
+.reloj { font-size: 0.85rem; opacity: 0.9; }
+.nav { display: flex; overflow-x: auto; background: white; border-bottom: 2px solid #e2e8f0; position: sticky; top: 0; z-index: 99; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+.nav button { flex: 1; min-width: 80px; padding: 12px 8px; border: none; background: white; color: #64748b; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.3s; border-bottom: 3px solid transparent; white-space: nowrap; }
+.nav button.active { color: #0d9488; border-bottom-color: #0d9488; background: #f0fdfa; }
+.nav button:hover { background: #f1f5f9; }
+.seccion { display: none; padding: 15px; max-width: 1200px; margin: 0 auto; }
+.seccion.active { display: block; }
+.card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.card h2 { color: #0d9488; margin-bottom: 15px; font-size: 1.2rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+.card h3 { color: #475569; margin-bottom: 12px; font-size: 1rem; }
+.card.editando { border: 2px solid #0d9488; box-shadow: 0 4px 15px rgba(13, 148, 136, 0.2); }
+#card-cliente, #card-cita { scroll-margin-top: 180px; }
+.formulario-editando { animation: resaltarFormulario 2s ease-out; box-shadow: 0 0 20px rgba(245, 158, 11, 0.6); border: 2px solid #f59e0b !important; }
+@keyframes resaltarFormulario { 0% { background-color: #fef3c7; transform: scale(1.02); } 50% { background-color: #fde68a; } 100% { background-color: transparent; transform: scale(1); } }
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: #475569; font-size: 0.85rem; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 1rem; transition: border 0.3s; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #0d9488; box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1); }
+.form-group input:disabled, .form-group select:disabled { background: #f1f5f9; cursor: not-allowed; opacity: 0.6; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.btn { padding: 12px 20px; border: none; border-radius: 6px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.3s; margin-right: 5px; }
+.btn-primary { background: #0d9488; color: white; }
+.btn-primary:hover { background: #0f766e; }
+.btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+.btn-secondary { background: #64748b; color: white; }
+.btn-secondary:hover { background: #475569; }
+.btn-danger { background: #ef4444; color: white; }
+.btn-danger:hover { background: #dc2626; }
+.btn-warning { background: #f59e0b; color: white; }
+.btn-warning:hover { background: #d97706; }
+.btn-success { background: #10b981; color: white; }
+.btn-success:hover { background: #059669; }
+.btn-editar { background: #3b82f6; color: white; padding: 6px 12px; font-size: 0.8rem; border: none; border-radius: 4px; cursor: pointer; margin-right: 3px; }
+.btn-editar:hover { background: #2563eb; }
+.btn-eliminar { background: #ef4444; color: white; padding: 6px 12px; font-size: 0.8rem; border: none; border-radius: 4px; cursor: pointer; }
+.btn-eliminar:hover { background: #dc2626; }
+.btn-whatsapp { background: #25d366; color: white; padding: 6px 12px; font-size: 0.8rem; border: none; border-radius: 4px; cursor: pointer; margin-right: 3px; }
+.btn-whatsapp:hover { background: #128c7e; }
+.btn-whatsapp-final { background: #25d366; color: white; padding: 6px 12px; font-size: 0.8rem; border: none; border-radius: 4px; cursor: pointer; }
+.btn-gratis { background: #f59e0b; color: white; padding: 6px 12px; font-size: 0.8rem; border: none; border-radius: 4px; cursor: default; font-weight: bold; }
+.btn-cobrar { background: #10b981; color: white; padding: 6px 12px; font-size: 0.8rem; border: none; border-radius: 4px; cursor: pointer; margin-right: 3px; }
+.btn-cobrar:hover { background: #059669; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
+th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+th { background: #f1f5f9; color: #475569; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+tr:hover { background: #f8fafc; }
+tr.cobrado { background: #f0fdf4; }
+tr.pendiente-pago { background: #fffbeb; }
+tr.gratis { background: #fef3c7; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 15px; }
+.stat-card { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); text-align: center; }
+.stat-card .numero { font-size: 1.8rem; font-weight: bold; color: #0d9488; }
+.stat-card .etiqueta { font-size: 0.8rem; color: #64748b; margin-top: 5px; }
+.badge-fidelidad { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; margin-left: 8px; }
+.badge-fidelidad.listo { background: #f59e0b; color: white; }
+.badge-fidelidad.cerca { background: #fef3c7; color: #92400e; }
+.badge-fidelidad.normal { background: #e0f2fe; color: #0369a1; }
+.alerta-regalo { background: #fef3c7; padding: 12px; border-radius: 8px; margin-top: 10px; display: flex; align-items: center; gap: 10px; }
+.alerta-regalo .icono { background: #f59e0b; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; }
+.alerta-regalo .texto { flex: 1; font-size: 0.9rem; }
+.progress-bar { width: 100%; height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin-top: 5px; }
+.progress-bar .fill { height: 100%; background: #0d9488; transition: width 0.5s; }
+.progress-bar .fill.completo { background: #f59e0b; }
+.info-fidelidad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
+.info-fidelidad .stat { text-align: center; padding: 10px; background: #f0fdfa; border-radius: 8px; }
+.info-fidelidad .stat .numero { font-size: 1.5rem; font-weight: bold; color: #0d9488; }
+.info-fidelidad .stat .etiqueta { font-size: 0.75rem; color: #64748b; }
+#visualizador-horarios { display: none; background: white; border-radius: 12px; padding: 15px; margin-top: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+#visualizador-horarios.activo { display: block; }
+#horario-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 5px; margin-top: 10px; }
+.horario-slot { padding: 8px 4px; text-align: center; border-radius: 4px; font-size: 0.8rem; cursor: pointer; transition: all 0.2s; }
+.horario-slot.libre { background: #d1fae5; color: #065f46; }
+.horario-slot.libre:hover { background: #a7f3d0; }
+.horario-slot.ocupado { background: #fee2e2; color: #991b1b; cursor: not-allowed; }
+.horario-slot.limpieza { background: #fef3c7; color: #92400e; cursor: not-allowed; }
+.horario-slot.seleccionado { background: #0d9488; color: white; font-weight: bold; }
+#alerta-solapamiento { display: none; background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 6px; margin-top: 10px; font-weight: 600; }
+#alerta-solapamiento.visible { display: block; }
+#mensaje-solapamiento { font-weight: 600; }
+#info-precio { background: #f0fdfa; padding: 10px; border-radius: 6px; margin-top: 10px; display: none; }
+#precio-tarifa { font-size: 1.2rem; font-weight: bold; color: #0d9488; }
+#aviso-fidelidad { display: none; }
+#ficha-fidelidad { display: none; margin-top: 15px; padding: 15px; background: #f0fdfa; border-radius: 8px; }
+#modal-cobro { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+#modal-cobro.visible { display: flex; }
+.modal-content { background: white; padding: 25px; border-radius: 12px; max-width: 400px; width: 90%; }
+.modal-content h3 { color: #0d9488; margin-bottom: 15px; }
+.metodo-pago { padding: 12px; margin: 8px 0; border: 2px solid #e2e8f0; border-radius: 8px; cursor: pointer; text-align: center; font-weight: 600; transition: all 0.3s; }
+.metodo-pago:hover { border-color: #0d9488; background: #f0fdfa; }
+.metodo-pago.selected { border-color: #0d9488; background: #f0fdfa; color: #0d9488; }
+#estado { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0d9488; color: white; padding: 12px 24px; border-radius: 8px; font-weight: 600; z-index: 1000; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+#estado.visible { display: block; animation: slideUp 0.3s ease; }
+@keyframes slideUp { from { transform: translate(-50%, 100px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+#banner-instalacion { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #0d9488; color: white; padding: 15px; text-align: center; z-index: 1000; }
+#banner-instalacion button { background: white; color: #0d9488; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; margin: 5px; cursor: pointer; }
+.grafico-container { position: relative; height: 400px; margin-top: 15px; }
+.grafico-container-pequeno { position: relative; height: 300px; margin-top: 15px; }
+.filtros-container { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; align-items: flex-end; }
+.filtros-container select, .filtros-container input { padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.9rem; }
+#busqueda-clientes { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 1rem; margin-bottom: 10px; }
+#contador-resultados { font-size: 0.85rem; color: #64748b; margin-bottom: 10px; }
+.deshabilitado { opacity: 0.5; pointer-events: none; }
+.activo { opacity: 1; pointer-events: auto; }
+#duracion-container { margin-top: 10px; padding: 10px; background: #f8fafc; border-radius: 6px; }
+#duracion-container label { display: inline-block; margin-right: 15px; cursor: pointer; }
+#label-gratis { margin-top: 10px; display: inline-block; padding: 10px; background: #f0fdfa; border-radius: 6px; cursor: pointer; }
+#label-gratis.deshabilitado { opacity: 0.5; cursor: not-allowed; }
+#label-gratis.activo { opacity: 1; cursor: pointer; }
+#modal-password { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+#modal-password.visible { display: flex; }
+#modal-password .modal-content { background: white; padding: 30px; border-radius: 12px; max-width: 400px; width: 90%; }
+#modal-password h3 { color: #0d9488; margin-bottom: 15px; }
+#modal-password input { width: 100%; padding: 12px; border: 2px solid #d1d5db; border-radius: 6px; font-size: 1rem; margin: 15px 0; }
+#modal-password input:focus { outline: none; border-color: #0d9488; }
+#modal-password .error { color: #ef4444; font-size: 0.9rem; margin-top: 10px; display: none; }
+#modal-password .error.visible { display: block; }
+@media (max-width: 768px) { .form-row, .form-row-3 { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, 1fr); } .info-fidelidad { grid-template-columns: 1fr; } table { font-size: 0.75rem; } th, td { padding: 6px 4px; } }
+/* ===== Diseño renovado (Manos de Luz IA) ===== */
+:root { --verde:#0f766e; --verde2:#14b8a6; --verde-claro:#f0fdfa; --oro:#d97706; --fondo:#f5f3ef; --texto:#1f2937; --suave:#6b7280; --borde:#e7e5e4; --radio:16px; }
+body { background: var(--fondo); color: var(--texto); font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+.header { background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #2dd4bf 100%); padding: 18px 20px 20px; position: relative; overflow: hidden; }
+.header::after { content:""; position:absolute; right:-60px; top:-60px; width:220px; height:220px; border-radius:50%; background: radial-gradient(circle, rgba(253,230,138,.45) 0%, rgba(253,230,138,0) 70%); pointer-events:none; }
+.header h1 { font-size: 1.6rem; letter-spacing: .3px; font-weight: 700; }
+.reloj { opacity: .95; }
+#reloj-hora { font-variant-numeric: tabular-nums; font-size: 1.05rem; font-weight: 600; }
+.barra-usuario { display:flex; justify-content:flex-end; align-items:center; gap:8px; font-size:.78rem; margin-bottom:6px; position:relative; z-index:1; }
+.barra-usuario span { opacity:.9; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:60vw; }
+.barra-usuario button { background: rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.45); border-radius:999px; padding:4px 12px; font-size:.75rem; font-weight:600; cursor:pointer; }
+.barra-usuario button:hover { background: rgba(255,255,255,.3); }
+.nav { gap:4px; padding:6px; border-bottom:1px solid var(--borde); background: rgba(255,255,255,.95); backdrop-filter: blur(6px); }
+.nav button { border-radius: 10px; border-bottom: none; padding: 10px 8px; font-size: .82rem; transition: background .2s, color .2s; }
+.nav button.active { background: var(--verde); color: #fff; box-shadow: 0 2px 6px rgba(15,118,110,.3); }
+.nav button:hover:not(.active) { background: var(--verde-claro); color: var(--verde); }
+.seccion { padding: 18px 14px; }
+.card { border-radius: var(--radio); padding: 22px; border: 1px solid var(--borde); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 18px rgba(28,25,23,.05); }
+.card h2 { color: var(--verde); font-size: 1.15rem; border-bottom: none; padding-bottom: 0; margin-bottom: 16px; display:flex; align-items:center; gap:8px; }
+.card h2::after { content:""; flex:1; height:2px; background: linear-gradient(90deg, #ccfbf1, transparent); border-radius:2px; }
+.form-group label { color: #44403c; font-size: .82rem; }
+.form-group input, .form-group select, .form-group textarea, .filtros-container select, .filtros-container input, #busqueda-clientes { border-radius: 10px; border: 1px solid #d6d3d1; background: #fff; padding: 11px 12px; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus, #busqueda-clientes:focus { border-color: var(--verde2); box-shadow: 0 0 0 4px rgba(20,184,166,.15); outline:none; }
+.btn { border-radius: 10px; transition: transform .1s, box-shadow .2s, background .2s; }
+.btn:active:not(:disabled) { transform: scale(.98); }
+.btn-primary { background: var(--verde); box-shadow: 0 2px 8px rgba(15,118,110,.25); }
+.btn-primary:hover { background: #115e59; }
+.btn-editar, .btn-eliminar, .btn-whatsapp, .btn-whatsapp-final, .btn-gratis, .btn-cobrar { border-radius: 8px; padding: 6px 11px; font-weight: 600; }
+table { border-collapse: separate; border-spacing: 0; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+th { background: #fafaf9; color: #57534e; font-size: .72rem; letter-spacing: .4px; border-bottom: 1px solid var(--borde); }
+td { border-bottom: 1px solid #f5f5f4; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #f0fdfa; }
+.stat-card { border-radius: 14px; border: 1px solid var(--borde); box-shadow: 0 4px 12px rgba(28,25,23,.04); position: relative; overflow: hidden; padding: 18px 12px; }
+.stat-card::before { content:""; position:absolute; left:0; top:0; right:0; height:4px; background: linear-gradient(90deg, var(--verde2), #fcd34d); }
+.stat-card .numero { color: var(--verde); font-variant-numeric: tabular-nums; }
+.horario-slot { border-radius: 8px; padding: 9px 4px; font-weight: 600; }
+.horario-slot.seleccionado { background: var(--verde); box-shadow: 0 2px 6px rgba(15,118,110,.35); }
+.modal-content, #modal-password .modal-content { border-radius: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+#modal-cobro, #modal-password { backdrop-filter: blur(3px); }
+.metodo-pago { border-radius: 12px; }
+#estado { border-radius: 999px; background: #134e4a; }
+#banner-instalacion { background: #134e4a; }
+/* Pantalla de entrada */
+#pantalla-login { display:none; position:fixed; inset:0; z-index:2000; align-items:center; justify-content:center; padding:20px; background: radial-gradient(circle at 80% 10%, rgba(253,230,138,.55), transparent 45%), linear-gradient(160deg, #0f766e 0%, #0d9488 50%, #5eead4 100%); }
+body.sin-sesion #pantalla-login { display:flex; }
+body.sin-sesion .header-container, body.sin-sesion .seccion, body.sin-sesion #banner-instalacion { display:none !important; }
+.login-caja { background:#fff; width:100%; max-width:380px; border-radius:22px; padding:32px 28px 24px; box-shadow: 0 25px 60px rgba(0,0,0,.25); display:flex; flex-direction:column; }
+.login-logo { font-size:2.4rem; text-align:center; }
+.login-caja h1 { text-align:center; color: var(--verde); font-size:1.6rem; margin-top:6px; }
+.login-sub { text-align:center; color: var(--suave); font-size:.9rem; margin-bottom:22px; }
+.login-caja label { font-size:.82rem; font-weight:600; color:#44403c; margin: 10px 0 6px; }
+.login-caja input { padding:13px 14px; border:1px solid #d6d3d1; border-radius:12px; font-size:1rem; }
+.login-caja input:focus { outline:none; border-color: var(--verde2); box-shadow: 0 0 0 4px rgba(20,184,166,.15); }
+#login-error { display:none; margin-top:12px; background:#fef2f2; color:#b91c1c; padding:10px 12px; border-radius:10px; font-size:.88rem; }
+#login-btn { margin:18px 0 0; padding:14px; font-size:1rem; width:100%; }
+.login-olvido { margin-top:14px; background:none; border:none; color: var(--verde); font-size:.88rem; cursor:pointer; text-decoration: underline; }
+@media (max-width: 768px) { .card { padding: 16px; } .header h1 { font-size: 1.35rem; } }
+</style>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBtpxdY69jJyxGGxf8KlI3gdsbG9Spg2-o",
+  authDomain: "manos-de-luz-ia.firebaseapp.com",
+  projectId: "manos-de-luz-ia",
+  storageBucket: "manos-de-luz-ia.firebasestorage.app",
+  messagingSenderId: "741875554767",
+  appId: "1:741875554767:web:e7f6feaf4ee089ad8b9aba"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
+var sincronizacionIniciada = false;
+var clientes = [];
+var citas = [];
+var cobros = [];
+var tarifas = {};
+var auditoria = [];
+var editandoCliente = null;
+var editandoCita = null;
+var clientesFiltrados = [];
+var cobroPendiente = null;
+var metodoSeleccionado = null;
+var graficoIngresos = null;
+var graficoMetodos = null;
+var deferredPrompt = null;
+var cobroEliminarPendiente = null;
+var intentosFallidos = 0;
+var CAMILLAS = ['Camilla1', 'Camilla2'];
+var COLORES_CAMILLAS = { 'Camilla1': '#ef4444', 'Camilla2': '#8b5cf6', 'Luz': '#ef4444', 'Laura': '#8b5cf6' };
+var tarifasPorDefecto = {
+    'relajante_60': 50, 'relajante_90': 75, 'relajante_120': 100,
+    'terapeutico_60': 50, 'terapeutico_90': 75, 'terapeutico_120': 100,
+    'descontracturante_60': 50, 'descontracturante_90': 75, 'descontracturante_120': 100,
+    'espalda_60': 50, 'espalda_90': 75, 'espalda_120': 100,
+    'piernas_60': 50, 'piernas_90': 75, 'piernas_120': 100,
+    'deportivo_60': 50, 'deportivo_90': 75, 'deportivo_120': 100,
+    'rtp_60': 50, 'rtp_90': 75, 'rtp_120': 100
+};
+var TIEMPO_LIMPIEZA = 30;
+var TIEMPO_NOSHOW = 120;
+function getMasajistaTag(masajista, tamaño) {
+    if (!masajista) return '';
+    tamaño = tamaño || '12px';
+    var color = COLORES_CAMILLAS[masajista] || '#8b5cf6';
+    var nombreMostrar = masajista;
+    if (masajista === 'Luz') nombreMostrar = 'Camilla 1';
+    else if (masajista === 'Laura') nombreMostrar = 'Camilla 2';
+    else if (masajista === 'Camilla1') nombreMostrar = 'Camilla 1';
+    else if (masajista === 'Camilla2') nombreMostrar = 'Camilla 2';
+    return '<span style="background:' + color + ';color:white;padding:2px 8px;border-radius:4px;font-size:' + tamaño + ';font-weight:bold;white-space:nowrap;display:inline-block;"> ' + nombreMostrar + '</span>';
+}
+function usuarioActual() {
+    return (auth.currentUser && auth.currentUser.email) ? auth.currentUser.email : 'Desconocido';
+}
+// ===== INICIO DE SESIÓN =====
+function mostrarErrorLogin(texto) {
+    var el = document.getElementById('login-error');
+    el.textContent = texto; el.style.display = texto ? 'block' : 'none';
+}
+function traducirErrorAuth(err) {
+    var c = err && err.code ? err.code : '';
+    if (c.indexOf('invalid') >= 0 || c.indexOf('wrong-password') >= 0 || c.indexOf('user-not-found') >= 0) return 'Correo o contraseña incorrectos.';
+    if (c.indexOf('too-many-requests') >= 0) return 'Demasiados intentos. Espera unos minutos y vuelve a probar.';
+    if (c.indexOf('network') >= 0) return 'Sin conexión a internet.';
+    return 'No se ha podido entrar (' + c + ').';
+}
+function entrar(e) {
+    e.preventDefault();
+    var email = document.getElementById('login-email').value.trim();
+    var pass = document.getElementById('login-pass').value;
+    var btn = document.getElementById('login-btn');
+    mostrarErrorLogin('');
+    btn.disabled = true; btn.textContent = 'Entrando...';
+    auth.signInWithEmailAndPassword(email, pass).catch(function(err) {
+        mostrarErrorLogin(traducirErrorAuth(err));
+    }).finally(function() { btn.disabled = false; btn.textContent = 'Entrar'; });
+}
+function olvideContrasena() {
+    var email = document.getElementById('login-email').value.trim();
+    if (!email) { mostrarErrorLogin('Escribe primero tu correo y vuelve a pulsar.'); return; }
+    auth.languageCode = 'es';
+    auth.sendPasswordResetEmail(email).then(function() {
+        mostrarErrorLogin('');
+        alert('📧 Si el correo está dado de alta, te llegará un mensaje para crear una contraseña nueva. Mira también en "Correo no deseado".');
+    }).catch(function(err) { mostrarErrorLogin(traducirErrorAuth(err)); });
+}
+function salir() {
+    if (confirm('¿Cerrar la sesión en este dispositivo?')) { auth.signOut().then(function() { location.reload(); }); }
+}
+function iniciarSincronizacion() {
+    db.collection('clientes').onSnapshot(snapshot => {
+        clientes = [];
+        snapshot.forEach(doc => { clientes.push({id: doc.id, ...doc.data()}); });
+        clientes.sort((a,b) => a.nombre.localeCompare(b.nombre));
+        actualizarTablaClientes();
+        actualizar();
+        actualizarListadoMasajes();
+        actualizarHistorico();
+        actualizarBuscadorClientes();
+    });
+    db.collection('citas').onSnapshot(snapshot => {
+        citas = [];
+        snapshot.forEach(doc => { citas.push({id: doc.id, ...doc.data()}); });
+        actualizar();
+        actualizarCaja();
+        actualizarListadoMasajes();
+        actualizarHistorico();
+    });
+    db.collection('cobros').onSnapshot(snapshot => {
+        cobros = [];
+        snapshot.forEach(doc => { cobros.push({id: doc.id, ...doc.data()}); });
+        actualizarCaja();
+        actualizarGraficos();
+        actualizar();
+        actualizarCajaDetallada();
+    });
+    db.collection('auditoria').onSnapshot(snapshot => {
+        auditoria = [];
+        snapshot.forEach(doc => { auditoria.push({id: doc.id, ...doc.data()}); });
+        auditoria.sort((a,b) => (b.timestamp || 0) - (a.timestamp || 0));
+        actualizarTablaAuditoria();
+    });
+    db.collection('tarifas').doc('precios').onSnapshot(doc => {
+        if (doc.exists) { tarifas = doc.data(); }
+        else { tarifas = {...tarifasPorDefecto}; db.collection('tarifas').doc('precios').set(tarifas); }
+        cargarTarifasEnFormulario();
+    });
+}
+var diasSemana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+var mesesAnio = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+function actualizarReloj() {
+    var ahora = new Date();
+    document.getElementById('reloj-fecha').textContent = diasSemana[ahora.getDay()] + ', ' + ahora.getDate() + ' de ' + mesesAnio[ahora.getMonth()] + ' de ' + ahora.getFullYear();
+    document.getElementById('reloj-hora').textContent = String(ahora.getHours()).padStart(2,'0') + ':' + String(ahora.getMinutes()).padStart(2,'0') + ':' + String(ahora.getSeconds()).padStart(2,'0');
+}
+function cambiar(n) {
+    for(var i=1; i<=8; i++) {
+        var s = document.getElementById('s'+i);
+        if(s) s.classList.remove('active');
+        var btn = document.getElementById('b'+i);
+        if(btn) btn.classList.remove('active');
+    }
+    var sec = document.getElementById('s' + n);
+    if(sec) sec.classList.add('active');
+    var b = document.getElementById('b' + n);
+    if(b) b.classList.add('active');
+    if(n === 6) actualizarHistorico();
+    if(n === 8) actualizarTablaAuditoria();
+    if(n === 5) cargarTarifasEnFormulario();
+    if(n === 4) { inicializarFiltrosCaja(); actualizarCajaDetallada(); }
+}
+function mostrarBannerInstalacion() {
+    var primeraVez = localStorage.getItem('primeraVisita');
+    if (!primeraVez && deferredPrompt) {
+        document.getElementById('banner-instalacion').style.display = 'block';
+        localStorage.setItem('primeraVisita', 'true');
+    }
+}
+function instalarApp() {
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function(choiceResult) {
+            if (choiceResult.outcome === 'accepted') console.log('Usuario aceptó instalar la app');
+            deferredPrompt = null;
+            document.getElementById('banner-instalacion').style.display = 'none';
+        });
+    }
+}
+function cerrarBannerInstalacion() {
+    document.getElementById('banner-instalacion').style.display = 'none';
+}
+window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    mostrarBannerInstalacion();
+});
+window.addEventListener('appinstalled', function() {
+    deferredPrompt = null;
+    document.getElementById('banner-instalacion').style.display = 'none';
+});
+window.addEventListener('popstate', function(event) {
+    history.pushState(null, null, window.location.href);
+});
+history.pushState(null, null, window.location.href);
+function resetearBaseDatos() {
+    var confirmarInicio = confirm('⚠️ ATENCIÓN: Vas a borrar datos de la base de datos.\n\n¿Deseas continuar con el proceso de selección?\n\n(SÍ = Continuar | NO = Cancelar)');
+    if (!confirmarInicio) return;
+    var borrarClientes = confirm('¿Borrar TODOS los CLIENTES?\n\n️ Esto eliminará nombres, teléfonos, emails y puntos de fidelidad.\n\n(SÍ = Borrar clientes | NO = Mantener clientes)');
+    var borrarCitas = confirm('¿Borrar TODAS las CITAS?\n\n⚠️ Esto eliminará el historial de citas pasadas y futuras.\n\n(SÍ = Borrar citas | NO = Mantener citas)');
+    var borrarCobros = confirm('¿Borrar TODOS los COBROS?\n\n⚠️ Esto eliminará el historial de pagos y movimientos de caja.\n\n(SÍ = Borrar cobros | NO = Mantener cobros)');
+    if (!borrarClientes && !borrarCitas && !borrarCobros) { alert('No has seleccionado nada para borrar. Operación cancelada.'); return; }
+    var resumen = ' RESUMEN DE LO QUE SE BORRARÁ:\n\n';
+    if (borrarClientes) resumen += '✅ Clientes: ' + clientes.length + ' registros\n';
+    else resumen += '❌ Clientes: SE MANTIENEN (' + clientes.length + ' registros)\n';
+    if (borrarCitas) resumen += '✅ Citas: ' + citas.length + ' registros\n';
+    else resumen += '❌ Citas: SE MANTIENEN (' + citas.length + ' registros)\n';
+    if (borrarCobros) resumen += '✅ Cobros: ' + cobros.length + ' registros\n';
+    else resumen += '❌ Cobros: SE MANTIENEN (' + cobros.length + ' registros)\n';
+    resumen += '\nLas TARIFAS siempre se mantienen.\n\n⚠️ ¿CONFIRMAR BORRADO?\n\n(SÍ = Borrar | NO = Cancelar)';
+    var confirmarFinal = confirm(resumen);
+    if (!confirmarFinal) { alert('❌ Operación cancelada. No se ha borrado nada.'); return; }
+    var batch = db.batch();
+    var contadores = { clientes: 0, citas: 0, cobros: 0 };
+    if (borrarClientes) { clientes.forEach(function(c) { batch.delete(db.collection('clientes').doc(c.id)); contadores.clientes++; }); }
+    if (borrarCitas) { citas.forEach(function(c) { batch.delete(db.collection('citas').doc(c.id)); contadores.citas++; }); }
+    if (borrarCobros) { cobros.forEach(function(c) { batch.delete(db.collection('cobros').doc(c.id)); contadores.cobros++; }); }
+    batch.commit().then(function() {
+        var msg = '✅ Base de datos actualizada:\n\n';
+        if (borrarClientes) msg += '🗑️ ' + contadores.clientes + ' clientes borrados\n';
+        else msg += '✔️ ' + contadores.clientes + ' clientes mantenidos\n';
+        if (borrarCitas) msg += '🗑️ ' + contadores.citas + ' citas borradas\n';
+        else msg += '✔️ ' + contadores.citas + ' citas mantenidas\n';
+        if (borrarCobros) msg += '️ ' + contadores.cobros + ' cobros borrados\n';
+        else msg += '✔️ ' + contadores.cobros + ' cobros mantenidos\n';
+        msg += '\nLa página se recargará en 2 segundos.';
+        alert(msg);
+        setTimeout(function() { location.reload(); }, 2000);
+    }).catch(function(err) { alert('❌ Error al borrar: ' + err.message); });
+}
+function exportarDatos() {
+    try {
+        var d = { clientes: clientes, citas: citas, cobros: cobros, tarifas: tarifas, fecha: new Date().toISOString(), version: '2.0' };
+        var jsonStr = JSON.stringify(d, null, 2);
+        if (jsonStr.length < 50) { alert('⚠️ No hay datos'); return; }
+        var blob = new Blob([jsonStr], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'backup_manos_de_luz_' + new Date().toISOString().split('T')[0] + '.json';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function() { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+        mostrarEstado('✅ Copia descargada', 3000);
+    } catch(err) { alert('Error: ' + err.message); }
+}
+function importarDatos(file) {
+    var reader = new FileReader();
+    reader.onload = function(event) {
+        try {
+            var contenido = event.target.result;
+            if (contenido.charCodeAt(0) === 0xFEFF) contenido = contenido.substring(1);
+            contenido = contenido.trim();
+            if (contenido.length < 10) { alert('Archivo vacío'); return; }
+            var datos = JSON.parse(contenido);
+            if (!datos.clientes || !datos.citas) { alert('Formato incorrecto'); return; }
+            var msg = '¿Importar?\n\nClientes: ' + datos.clientes.length + '\nCitas: ' + datos.citas.length + '\nCobros: ' + (datos.cobros ? datos.cobros.length : 0);
+            if (confirm(msg)) {
+                var batch = db.batch();
+                clientes.forEach(function(c) { batch.delete(db.collection('clientes').doc(c.id)); });
+                citas.forEach(function(c) { batch.delete(db.collection('citas').doc(c.id)); });
+                cobros.forEach(function(c) { batch.delete(db.collection('cobros').doc(c.id)); });
+                batch.commit().then(function() {
+                    var promesas = [];
+                    datos.clientes.forEach(function(c) { var id = c.id; delete c.id; promesas.push(db.collection('clientes').doc(id).set(c)); });
+                    datos.citas.forEach(function(c) { var id = c.id; delete c.id; promesas.push(db.collection('citas').doc(id).set(c)); });
+                    if (datos.cobros) datos.cobros.forEach(function(c) { var id = c.id; delete c.id; promesas.push(db.collection('cobros').doc(id).set(c)); });
+                    if (datos.tarifas) promesas.push(db.collection('tarifas').doc('precios').set(datos.tarifas));
+                    Promise.all(promesas).then(function() { mostrarEstado('✅ Importado', 3000); });
+                });
+            }
+        } catch(err) { alert('Error: ' + err.message); }
+    };
+    reader.readAsText(file, 'UTF-8');
+}
+function abrirSelectorHoras() {
+    var fecha = document.getElementById('d1').value;
+    var masajista = document.getElementById('masajista').value;
+    if (!fecha) { alert('Selecciona fecha primero'); return; }
+    if (!masajista) { alert('Selecciona camilla primero'); return; }
+    var visualizador = document.getElementById('visualizador-horarios');
+    visualizador.style.display = 'block';
+    visualizador.classList.add('activo');
+    mostrarVisualizadorHorarios(fecha, masajista);
+    visualizador.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function mostrarVisualizadorHorarios(fecha, masajista) {
+    document.getElementById('fecha-seleccionada').textContent = fecha + ' - ' + masajista;
+    var grid = document.getElementById('horario-grid');
+    grid.innerHTML = '';
+    var horaActual = document.getElementById('t1').value;
+    for (var hora = 9; hora <= 21; hora++) {
+        for (var minuto = 0; minuto < 60; minuto += 15) {
+            var timeStr = String(hora).padStart(2, '0') + ':' + String(minuto).padStart(2, '0');
+            var slot = document.createElement('div');
+            slot.className = 'horario-slot';
+            slot.textContent = timeStr;
+            slot.dataset.hora = timeStr;
+            var estado = verificarEstadoHorario(fecha, timeStr, masajista, null);
+            if (estado === 'ocupado') { slot.classList.add('ocupado'); slot.title = '🔒 Ocupado'; }
+            else if (estado === 'limpieza') { slot.classList.add('limpieza'); slot.title = '🧹 Limpieza'; }
+            else { slot.classList.add('libre'); slot.title = '✅ Disponible'; slot.onclick = function() { seleccionarHoraDesdeVisualizador(this.dataset.hora); }; }
+            if (timeStr === horaActual) slot.classList.add('seleccionado');
+            grid.appendChild(slot);
+        }
+    }
+}
+function verificarEstadoHorario(fecha, horaInicio, masajista, citaIdExcluir) {
+    if (!fecha || !horaInicio || !masajista) return 'libre';
+    var partes = horaInicio.split(':');
+    var minInicio = parseInt(partes[0]) * 60 + parseInt(partes[1]);
+    var citasDia = citas.filter(function(c) { return c.fecha === fecha && c.masajista === masajista && c.id !== citaIdExcluir; });
+    for (var i = 0; i < citasDia.length; i++) {
+        var partesCita = citasDia[i].hora.split(':');
+        var citaInicio = parseInt(partesCita[0]) * 60 + parseInt(partesCita[1]);
+        var duracionCita = parseInt(citasDia[i].duracion);
+        var citaFin = citaInicio + duracionCita;
+        var finLimpieza = citaFin + TIEMPO_LIMPIEZA;
+        if (minInicio >= citaInicio && minInicio < citaFin) return 'ocupado';
+        if (minInicio >= citaFin && minInicio < finLimpieza) return 'limpieza';
+    }
+    return 'libre';
+}
+function verificarSolapamiento(fecha, horaInicio, duracionMin, masajista, citaIdExcluir) {
+    if (!fecha || !horaInicio || !masajista) return false;
+    var partes = horaInicio.split(':');
+    var minInicio = parseInt(partes[0]) * 60 + parseInt(partes[1]);
+    var minFin = minInicio + (duracionMin || 0);
+    var citasDia = citas.filter(function(c) { return c.fecha === fecha && c.masajista === masajista && c.id !== citaIdExcluir; });
+    for (var i = 0; i < citasDia.length; i++) {
+        var partesCita = citasDia[i].hora.split(':');
+        var citaInicio = parseInt(partesCita[0]) * 60 + parseInt(partesCita[1]);
+        var duracionCita = parseInt(citasDia[i].duracion);
+        var citaFin = citaInicio + duracionCita;
+        var finLimpieza = citaFin + TIEMPO_LIMPIEZA;
+        if (duracionMin === null || duracionMin === 0) { if (minInicio >= citaInicio && minInicio < finLimpieza) return true; }
+        else { if (minInicio < finLimpieza && minFin > citaInicio) return true; }
+    }
+    return false;
+}
+function seleccionarHoraDesdeVisualizador(hora) {
+    var fecha = document.getElementById('d1').value;
+    var masajista = document.getElementById('masajista').value;
+    var estado = verificarEstadoHorario(fecha, hora, masajista, null);
+    if (estado !== 'libre') return;
+    document.getElementById('t1').value = hora;
+    document.querySelectorAll('.horario-slot').forEach(function(slot) { slot.classList.remove('seleccionado'); if (slot.dataset.hora === hora) slot.classList.add('seleccionado'); });
+    document.getElementById('visualizador-horarios').style.display = 'none';
+    document.getElementById('visualizador-horarios').classList.remove('activo');
+    onFechaHoraChange();
+}
+function onFechaHoraChange() {
+    var fecha = document.getElementById('d1').value;
+    var masajista = document.getElementById('masajista').value;
+    var hora = document.getElementById('t1').value;
+    var inputCliente = document.getElementById('c1');
+    if (fecha && masajista) mostrarVisualizadorHorarios(fecha, masajista);
+    else document.getElementById('visualizador-horarios').style.display = 'none';
+    if (fecha && masajista && hora) {
+        if (verificarSolapamiento(fecha, hora, null, masajista, null)) {
+            document.getElementById('mensaje-solapamiento').textContent = 'Ya existe una cita para ' + masajista + ' a esa hora';
+            document.getElementById('alerta-solapamiento').classList.add('visible');
+            inputCliente.disabled = true;
+            return;
+        }
+        document.getElementById('alerta-solapamiento').classList.remove('visible');
+        inputCliente.disabled = false;
+        inputCliente.value = '';
+        inputCliente.focus();
+    } else {
+        inputCliente.disabled = true;
+        inputCliente.value = '';
+        document.getElementById('sv1').disabled = true;
+        document.getElementById('sv1').value = '';
+        resetearDesdeDuracion();
+        document.getElementById('aviso-fidelidad').style.display = 'none';
+    }
+}
+function onMasajistaChange() {
+    document.getElementById('t1').value = '';
+    onFechaHoraChange();
+}
+function onClienteChange() {
+    var clienteNombre = document.getElementById('c1').value;
+    var selectServicio = document.getElementById('sv1');
+    if (clienteNombre) {
+        selectServicio.disabled = false;
+        selectServicio.options[0].text = 'Tipo de masaje...';
+        mostrarInfoFidelidad(clienteNombre);
+    } else {
+        selectServicio.disabled = true;
+        selectServicio.value = '';
+        resetearDesdeDuracion();
+    }
+}
+function onServicioChange() {
+    var servicio = document.getElementById('sv1').value;
+    if (servicio) {
+        document.getElementById('duracion-container').classList.remove('deshabilitado');
+        document.getElementById('duracion-container').classList.add('activo');
+        document.querySelectorAll('input[name="duracion"]').forEach(function(r) { r.disabled = false; });
+        if (!document.querySelector('input[name="duracion"]:checked')) document.getElementById('dur60').checked = true;
+        calcularYMostrarPrecio();
+        activarCamposFinales();
+    } else resetearDesdeDuracion();
+}
+function onDuracionChange() { calcularYMostrarPrecio(); activarCamposFinales(); }
+function calcularYMostrarPrecio() {
+    var servicio = document.getElementById('sv1').value;
+    var duracion = document.querySelector('input[name="duracion"]:checked').value;
+    if (!servicio) return;
+    var mapa = {'Masaje relajante': 'relajante', 'Masaje terapéutico': 'terapeutico', 'Masaje descontracturante': 'descontracturante', 'Masaje de Espalda': 'espalda', 'Masaje de Piernas': 'piernas', 'Masaje deportivo': 'deportivo', 'Reflexología podal (RTP)': 'rtp'};
+    var precio = tarifas[mapa[servicio] + '_' + duracion] || 0;
+    document.getElementById('precio-tarifa').textContent = precio.toFixed(2) + '€';
+    document.getElementById('info-precio').style.display = 'block';
+    if (!document.getElementById('esGratis').checked) {
+        document.getElementById('p1').value = precio.toFixed(2);
+    }
+}
+function activarCamposFinales() {
+    document.getElementById('p1').disabled = false;
+    document.getElementById('label-gratis').classList.remove('deshabilitado');
+    document.getElementById('label-gratis').classList.add('activo');
+    document.getElementById('esGratis').disabled = false;
+    document.getElementById('nt1').disabled = false;
+    document.getElementById('btn-cita').disabled = false;
+    document.getElementById('btn-cita').textContent = 'Guardar Cita';
+    if (document.getElementById('esGratis').checked) {
+        document.getElementById('p1').value = '0.00';
+        document.getElementById('p1').disabled = true;
+        document.getElementById('info-precio').style.display = 'none';
+        document.getElementById('btn-cita').textContent = 'Guardar Cita GRATIS';
+    }
+}
+function resetearDesdeDuracion() {
+    document.getElementById('duracion-container').classList.add('deshabilitado');
+    document.getElementById('duracion-container').classList.remove('activo');
+    document.querySelectorAll('input[name="duracion"]').forEach(function(r) { r.disabled = true; });
+    document.getElementById('p1').disabled = true;
+    document.getElementById('p1').value = '';
+    document.getElementById('label-gratis').classList.add('deshabilitado');
+    document.getElementById('label-gratis').classList.remove('activo');
+    document.getElementById('esGratis').disabled = true;
+    document.getElementById('esGratis').checked = false;
+    document.getElementById('nt1').disabled = true;
+    document.getElementById('btn-cita').disabled = true;
+    document.getElementById('btn-cita').textContent = 'Completa todos los campos';
+    document.getElementById('info-precio').style.display = 'none';
+}
+function aplicarLogicaGratis() {
+    var precioInput = document.getElementById('p1');
+    var infoPrecio = document.getElementById('info-precio');
+    var labelGratis = document.getElementById('label-gratis');
+    var btnCita = document.getElementById('btn-cita');
+    if (document.getElementById('esGratis').checked) {
+        precioInput.value = '0.00';
+        precioInput.disabled = true;
+        infoPrecio.style.display = 'none';
+        labelGratis.style.background = '#fef3c7';
+        labelGratis.style.borderRadius = '8px';
+        labelGratis.style.padding = '10px';
+        btnCita.disabled = false;
+        btnCita.textContent = 'Guardar Cita GRATIS';
+    } else {
+        var servicio = document.getElementById('sv1').value;
+        var duracion = document.querySelector('input[name="duracion"]:checked');
+        if (servicio && duracion) {
+            var mapa = {'Masaje relajante': 'relajante', 'Masaje terapéutico': 'terapeutico', 'Masaje descontracturante': 'descontracturante', 'Masaje de Espalda': 'espalda', 'Masaje de Piernas': 'piernas', 'Masaje deportivo': 'deportivo', 'Reflexología podal (RTP)': 'rtp'};
+            var precio = tarifas[mapa[servicio] + '_' + duracion.value] || 0;
+            precioInput.value = precio.toFixed(2);
+            precioInput.disabled = false;
+            infoPrecio.style.display = 'block';
+            labelGratis.style.background = 'transparent';
+            labelGratis.style.padding = '0';
+            btnCita.textContent = 'Guardar Cita';
+        }
+    }
+}
+function mostrarInfoFidelidad(clienteNombre) {
+    var avisoDiv = document.getElementById('aviso-fidelidad');
+    var cliente = clientes.find(function(c) { return c.nombre === clienteNombre; });
+    if (!cliente) { avisoDiv.style.display = 'none'; return; }
+    var puntos = cliente.puntosFidelidad || 0;
+    var restantes = 10 - (puntos % 10);
+    var tieneDerecho = puntos >= 10;
+    var html = '<div class="alerta-regalo"><div class="icono">F</div><div class="texto"><strong>' + cliente.nombre + '</strong><br>Puntos: <strong>' + puntos.toFixed(1) + '</strong><br>';
+    if (tieneDerecho) {
+        html += '<span style="color:#f59e0b;font-weight:bold;">🎉 ¡TIENE 1 MASAJE GRATIS DISPONIBLE!</span>';
+    } else {
+        html += 'Faltan <strong>' + restantes.toFixed(1) + ' puntos</strong> para el siguiente gratis';
+        html += '<div class="progress-bar"><div class="fill" style="width:' + ((puntos % 10) * 10) + '%"></div></div>';
+    }
+    html += '</div></div>';
+    avisoDiv.innerHTML = html;
+    avisoDiv.style.display = 'block';
+}
+function mostrarFichaFidelidad(clienteId) {
+    var cliente = clientes.find(function(c) { return c.id === clienteId; });
+    if (!cliente) return;
+    var puntos = cliente.puntosFidelidad || 0;
+    var restantes = 10 - (puntos % 10);
+    var tieneDerecho = puntos >= 10;
+    var html = '<h4>' + cliente.nombre + ' <button class="btn-editar" onclick="mostrarEditorFidelidad(\'' + clienteId + '\')" style="background:#f59e0b;font-size:13px;margin-left:10px;">✏️ Editar Fidelización</button></h4>';
+    html += '<div class="info-fidelidad">';
+    html += '<div class="stat"><div class="numero">' + puntos.toFixed(1) + '</div><div class="etiqueta">Puntos actuales</div></div>';
+    html += '<div class="stat"><div class="numero">' + (tieneDerecho ? 0 : restantes.toFixed(1)) + '</div><div class="etiqueta">Faltan para gratis</div></div>';
+    html += '<div class="stat"><div class="numero" style="color:' + (tieneDerecho ? '#f59e0b' : '#0d9488') + ';">' + (tieneDerecho ? 'SÍ' : 'NO') + '</div><div class="etiqueta">Masaje gratis disponible</div></div>';
+    html += '</div>';
+    html += '<div class="progress-bar" style="margin-top:15px;"><div class="fill ' + (tieneDerecho ? 'completo' : '') + '" style="width:' + (tieneDerecho ? 100 : (puntos % 10) * 10) + '%"></div></div>';
+    if (tieneDerecho) {
+        html += '<div style="margin-top:15px;padding:15px;background:#fef3c7;border-radius:8px;text-align:center;">';
+        html += '<strong style="color:#92400e;font-size:1.1rem;">🎉 ¡TIENE 1 MASAJE GRATIS DISPONIBLE!</strong>';
+        html += '<p style="margin:10px 0 0 0;font-size:14px;color:#64748b;">Al agendar la cita, marca la casilla "Es masaje GRATIS" y los puntos se restarán 10 automáticamente.</p>';
+        html += '</div>';
+    } else {
+        html += '<div style="margin-top:15px;padding:15px;background:#f0fdfa;border-radius:8px;text-align:center;">';
+        html += '<strong style="color:#0d9488;font-size:1rem;">Le faltan ' + restantes.toFixed(1) + ' puntos para el siguiente masaje gratis</strong>';
+        html += '</div>';
+    }
+    html += '<div id="editor-fidelidad" style="display:none;margin-top:20px;padding:15px;background:#fef3c7;border-radius:8px;">';
+    html += '<h4 style="margin-top:0;color:#92400e;">✏️ Editar puntos (solo para migración)</h4>';
+    html += '<p style="font-size:13px;color:#64748b;margin-bottom:10px;">Si el cliente ya tiene un masaje gratis pendiente, pon 10 puntos. El sistema lo detectará automáticamente.</p>';
+    html += '<div style="margin-bottom:10px;">';
+    html += '<label style="font-size:12px;color:#64748b;display:block;margin-bottom:5px;">Puntos acumulados:</label>';
+    html += '<input type="number" id="edit-puntos" value="' + puntos + '" step="0.5" min="0" style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;font-size:16px;">';
+    html += '</div>';
+    html += '<button class="btn-regalo" onclick="guardarPuntosEditados(\'' + clienteId + '\')" style="width:100%;padding:12px;font-size:16px;">💾 Guardar cambios</button>';
+    html += '<button onclick="ocultarEditorFidelidad()" style="width:100%;padding:10px;margin-top:8px;background:#6b7280;color:white;border:none;border-radius:6px;cursor:pointer;font-size:14px;">✕ Cancelar</button>';
+    html += '</div>';
+    document.getElementById('contenido-fidelidad').innerHTML = html;
+    document.getElementById('ficha-fidelidad').style.display = 'block';
+}
+function mostrarEditorFidelidad(clienteId) {
+    var editor = document.getElementById('editor-fidelidad');
+    if (editor) { editor.style.display = 'block'; editor.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+}
+function ocultarEditorFidelidad() {
+    var editor = document.getElementById('editor-fidelidad');
+    if (editor) editor.style.display = 'none';
+}
+function guardarPuntosEditados(clienteId) {
+    var inputPuntos = document.getElementById('edit-puntos');
+    if (!inputPuntos) { alert('❌ Error: No se encuentra el campo de puntos'); return; }
+    var nuevosPuntos = parseFloat(inputPuntos.value);
+    if (isNaN(nuevosPuntos) || nuevosPuntos < 0) { alert('Los puntos deben ser un número válido mayor o igual a 0'); return; }
+    var mensaje = '¿Guardar los nuevos valores?\n\nPuntos: ' + nuevosPuntos.toFixed(1);
+    if (nuevosPuntos >= 10) mensaje += '\n\n⚠️ El cliente tendrá 1 MASAJE GRATIS disponible';
+    if (confirm(mensaje)) {
+        db.collection('clientes').doc(clienteId).update({ puntosFidelidad: nuevosPuntos }).then(function() {
+            alert('✅ Puntos actualizados correctamente');
+            mostrarFichaFidelidad(clienteId);
+        }).catch(function(err) { alert('❌ Error al guardar: ' + err.message); });
+    }
+}
+function getPuntosPorDuracion(duracion) { return duracion == 60 ? 1 : (duracion == 90 ? 1.5 : 2); }
+function guardarCliente(e) {
+    e.preventDefault();
+    var datos = { 
+        nombre: document.getElementById('nm1').value, 
+        telefono: document.getElementById('ph1').value, 
+        email: document.getElementById('em1').value, 
+        notas: document.getElementById('nt2').value, 
+        puntosFidelidad: editandoCliente ? (clientes.find(function(c) { return c.id === editandoCliente; }).puntosFidelidad || 0) : 0 
+    };
+    if (editandoCliente) db.collection('clientes').doc(editandoCliente).update(datos);
+    else db.collection('clientes').add(datos);
+    cancelarEdicionCliente();
+    mostrarEstado('✅ Cliente guardado', 2000);
+}
+function guardarCita(e) {
+    e.preventDefault();
+    var fecha = document.getElementById('d1').value;
+    var hora = document.getElementById('t1').value;
+    var masajista = document.getElementById('masajista').value;
+    var duracion = document.querySelector('input[name="duracion"]:checked').value;
+    var esGratis = document.getElementById('esGratis').checked;
+    var clienteNombre = document.getElementById('c1').value;
+    var puntos = getPuntosPorDuracion(duracion);
+    if (!masajista) { alert('️ Selecciona una camilla'); return; }
+    if (verificarSolapamiento(fecha, hora, parseInt(duracion), masajista, editandoCita)) { 
+        alert('❌ Ya existe una cita para ' + masajista + ' a esa hora'); 
+        return; 
+    }
+    var datos = { 
+        fecha: fecha, 
+        hora: hora, 
+        masajista: masajista,
+        cliente: clienteNombre, 
+        servicio: document.getElementById('sv1').value, 
+        duracion: duracion, 
+        precio: parseFloat(document.getElementById('p1').value) || 0, 
+        cobrado: false,
+        esGratis: esGratis, 
+        notas: document.getElementById('nt1').value 
+    };
+    if (editandoCita) {
+        db.collection('citas').doc(editandoCita).update(datos);
+        cancelarEdicionCita();
+        mostrarEstado('✅ Cita actualizada', 2000);
+    } else {
+        db.collection('citas').add(datos);
+        if (clienteNombre) {
+            var cliente = clientes.find(function(c) { return c.nombre === clienteNombre; });
+            if (cliente) {
+                if (esGratis) {
+                    var nuevosPuntos = Math.max(0, (cliente.puntosFidelidad || 0) - 10);
+                    db.collection('clientes').doc(cliente.id).update({puntosFidelidad: nuevosPuntos});
+                    mostrarEstado('✅ Cita guardada como GRATIS - Puntos: ' + nuevosPuntos.toFixed(1), 3000);
+                } else {
+                    var puntosActuales = cliente.puntosFidelidad || 0;
+                    var nuevosPuntos = puntosActuales + puntos;
+                    var acabaDeAlcanzar = (puntosActuales < 10 && nuevosPuntos >= 10);
+                    db.collection('clientes').doc(cliente.id).update({puntosFidelidad: nuevosPuntos});
+                    if (acabaDeAlcanzar) {
+                        setTimeout(function() { 
+                            alert(' ¡' + cliente.nombre + ' ha alcanzado los ' + nuevosPuntos.toFixed(1) + ' puntos!\n\nTIENE 1 MASAJE GRATIS DISPONIBLE'); 
+                        }, 500);
+                    }
+                    mostrarEstado('✅ Cita guardada - +' + puntos + ' puntos (Total: ' + nuevosPuntos.toFixed(1) + ')', 2000);
+                }
+            }
+        } else {
+            mostrarEstado('✅ Cita guardada', 2000);
+        }
+    }
+    cancelarEdicionCita();
+}
+function eliminarCliente(id) { 
+    if(confirm('¿Eliminar cliente?')) { 
+        db.collection('clientes').doc(id).delete(); 
+        mostrarEstado('🗑️ Cliente eliminado', 2000); 
+    } 
+}
+function eliminarCita(id) {
+    var cita = citas.find(function(c) { return c.id === id; });
+    if (!cita) { alert('❌ No se encuentra la cita'); return; }
+    var mensaje = ' DANGER - ELIMINACIÓN DE CITA \n\n';
+    mensaje += '📋 DATOS DE LA CITA:\n';
+    mensaje += '• Cliente: ' + cita.cliente + '\n';
+    mensaje += '• Fecha: ' + cita.fecha + '\n';
+    mensaje += '• Hora: ' + cita.hora + '\n';
+    mensaje += '• Servicio: ' + cita.servicio + '\n';
+    mensaje += '• Duración: ' + cita.duracion + ' min\n';
+    mensaje += '• Precio: ' + (cita.precio || 0).toFixed(2) + '€\n';
+    mensaje += '• Camilla: ' + (cita.masajista || 'No asignada') + '\n\n';
+    mensaje += ' ESTADO DE PAGO:\n';
+    if (cita.cobrado) {
+        mensaje += '️ MARCADA COMO COBRADA\n';
+        mensaje += '• Si la eliminas, se perderá el registro del cobro\n';
+        mensaje += '• Asegúrate de que el cobro está registrado en Caja\n\n';
+    } else {
+        mensaje += '⚠️ NO MARCADA COMO COBRADA\n';
+        mensaje += '⚠️ PUEDE HABER SIDO COBRADA EN EFECTIVO\n';
+        mensaje += '• Si la eliminas, no quedará constancia del posible cobro\n';
+        mensaje += '• Verifica si se cobró antes de eliminar\n\n';
+    }
+    mensaje += '⚠️ ADVERTENCIA IMPORTANTE:\n';
+    mensaje += '• Esta acción quedará REGISTRADA DE FORMA PERMANENTE\n';
+    mensaje += '• No se podrá deshacer ni borrar el registro\n';
+    mensaje += '• Se eliminará la cita pero quedará constancia en auditoría\n\n';
+    mensaje += '¿Estás SEGURO de que quieres eliminar esta cita?\n\n';
+    mensaje += '(SÍ = Eliminar | NO = Cancelar)';
+    if (confirm(mensaje)) {
+        var registroAuditoria = {
+            accion: 'eliminar_cita',
+            fecha: new Date().toISOString(),
+            citaEliminada: {
+                id: cita.id,
+                cliente: cita.cliente,
+                fecha: cita.fecha,
+                hora: cita.hora,
+                servicio: cita.servicio,
+                duracion: cita.duracion,
+                precio: cita.precio || 0,
+                masajista: cita.masajista || '',
+                cobrado: cita.cobrado,
+                esGratis: cita.esGratis || false,
+                notas: cita.notas || ''
+            },
+            estadoPago: cita.cobrado ? 'COBRADA' : 'NO COBRADA',
+            motivo: prompt('Por favor, indica el MOTIVO de la eliminación (obligatorio):') || 'No especificado',
+            usuario: usuarioActual(),
+            timestamp: Date.now()
+        };
+        db.collection('auditoria').add(registroAuditoria).then(function() {
+            if (cita.cobrado && cita.precio > 0) {
+                var cobrosAEliminar = cobros.filter(function(cb) { 
+                    return cb.fecha === cita.fecha && 
+                           cb.cliente === cita.cliente && 
+                           cb.importe === cita.precio;
+                });
+                if (cobrosAEliminar.length > 0) {
+                    var batch = db.batch();
+                    cobrosAEliminar.forEach(function(cobro) {
+                        batch.delete(db.collection('cobros').doc(cobro.id));
+                    });
+                    batch.commit().then(function() {
+                        console.log('✅ Cobro(s) eliminado(s):', cobrosAEliminar.length);
+                    }).catch(function(err) {
+                        console.log('❌ Error al eliminar cobro:', err);
+                    });
+                }
+            }
+            db.collection('citas').doc(id).delete().then(function() {
+                mostrarEstado('🗑️ Cita eliminada (registrada en auditoría)', 3000);
+                console.log('✅ Cita eliminada. Registro de auditoría:', registroAuditoria);
+            }).catch(function(err) {
+                alert('❌ Error al eliminar cita: ' + err.message);
+            });
+        }).catch(function(err) {
+            alert('❌ Error al crear registro de auditoría: ' + err.message);
+            db.collection('citas').doc(id).delete();
+        });
+    }
+}
+function eliminarCobro(id) {
+    cobroEliminarPendiente = id;
+    intentosFallidos = 0;
+    document.getElementById('password-input').value = '';
+    document.getElementById('password-error').classList.remove('visible');
+    document.getElementById('modal-password').classList.add('visible');
+    setTimeout(function() { document.getElementById('password-input').focus(); }, 100);
+}
+function verificarPasswordCobro() {
+    var password = document.getElementById('password-input').value;
+    if (!password || !auth.currentUser) return;
+    var cred = firebase.auth.EmailAuthProvider.credential(auth.currentUser.email, password);
+    auth.currentUser.reauthenticateWithCredential(cred).then(function() {
+        var id = cobroEliminarPendiente;
+        cerrarModalPassword();
+        if (id) {
+            db.collection('cobros').doc(id).delete();
+            db.collection('auditoria').add({ accion: 'eliminar_cobro', cobroId: id, fecha: new Date().toISOString(), usuario: usuarioActual(), timestamp: Date.now() });
+            mostrarEstado('🗑️ Cobro eliminado', 2000);
+        }
+    }).catch(function() {
+        intentosFallidos++;
+        document.getElementById('password-error').classList.add('visible');
+        document.getElementById('password-input').value = '';
+        document.getElementById('password-input').focus();
+        if (intentosFallidos >= 3) {
+            db.collection('auditoria').add({
+                accion: 'intento_eliminar_cobro_fallido',
+                fecha: new Date().toISOString(),
+                intentos: intentosFallidos,
+                usuario: usuarioActual(),
+                timestamp: Date.now()
+            });
+            alert('⚠️ 3 intentos fallidos. Acción registrada en auditoría.');
+            cerrarModalPassword();
+            intentosFallidos = 0;
+        }
+    });
+}
+function cerrarModalPassword() {
+    document.getElementById('modal-password').classList.remove('visible');
+    cobroEliminarPendiente = null;
+    intentosFallidos = 0;
+}
+function editarCliente(id) {
+    var c = clientes.find(function(x) { return x.id === id; });
+    if (!c) return;
+    editandoCliente = id;
+    document.getElementById('nm1').value = c.nombre;
+    document.getElementById('ph1').value = c.telefono;
+    document.getElementById('em1').value = c.email || '';
+    document.getElementById('nt2').value = c.notas || '';
+    document.getElementById('btn-cliente').textContent = 'Actualizar';
+    document.getElementById('btn-cancelar-cliente').style.display = 'inline-block';
+    document.getElementById('card-cliente').classList.add('editando');
+    mostrarFichaFidelidad(id);
+    document.getElementById('card-cliente').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(function() {
+        document.getElementById('card-cliente').classList.add('formulario-editando');
+        setTimeout(function() {
+            document.getElementById('card-cliente').classList.remove('formulario-editando');
+        }, 2000);
+    }, 500);
+}
+function editarCita(id) {
+    var c = citas.find(function(x) { return x.id === id; });
+    if (!c) return;
+    editandoCita = id;
+    document.getElementById('d1').value = c.fecha;
+    document.getElementById('masajista').value = c.masajista || 'Camilla1';
+    document.getElementById('t1').value = c.hora;
+    document.getElementById('c1').value = c.cliente;
+    document.getElementById('sv1').value = c.servicio;
+    document.getElementById('dur' + c.duracion).checked = true;
+    document.getElementById('p1').value = c.precio || '';
+    document.getElementById('nt1').value = c.notas || '';
+    document.getElementById('esGratis').checked = c.esGratis || false;
+    document.getElementById('c1').disabled = false;
+    document.getElementById('sv1').disabled = false;
+    document.getElementById('duracion-container').classList.remove('deshabilitado');
+    document.getElementById('duracion-container').classList.add('activo');
+    document.querySelectorAll('input[name="duracion"]').forEach(function(r) { r.disabled = false; });
+    document.getElementById('p1').disabled = false;
+    document.getElementById('label-gratis').classList.remove('deshabilitado');
+    document.getElementById('label-gratis').classList.add('activo');
+    document.getElementById('esGratis').disabled = false;
+    document.getElementById('nt1').disabled = false;
+    document.getElementById('btn-cita').disabled = false;
+    document.getElementById('btn-cita').textContent = 'Actualizar';
+    document.getElementById('btn-cancelar-cita').style.display = 'inline-block';
+    document.getElementById('card-cita').classList.add('editando');
+    calcularYMostrarPrecio();
+    aplicarLogicaGratis();
+    mostrarVisualizadorHorarios(c.fecha, c.masajista || 'Camilla1');
+    document.getElementById('card-cita').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(function() {
+        document.getElementById('card-cita').classList.add('formulario-editando');
+        setTimeout(function() {
+            document.getElementById('card-cita').classList.remove('formulario-editando');
+        }, 2000);
+    }, 500);
+}
+function cancelarEdicionCliente() { 
+    editandoCliente = null; 
+    document.getElementById('f2').reset(); 
+    document.getElementById('btn-cliente').textContent = 'Guardar Cliente'; 
+    document.getElementById('btn-cancelar-cliente').style.display = 'none'; 
+    document.getElementById('card-cliente').classList.remove('editando'); 
+    document.getElementById('ficha-fidelidad').style.display = 'none'; 
+}
+function cancelarEdicionCita() { 
+    editandoCita = null; 
+    document.getElementById('f1').reset(); 
+    document.getElementById('d1').valueAsDate = new Date(); 
+    document.getElementById('masajista').value = 'Camilla1';
+    document.querySelector('input[name="duracion"][value="60"]').checked = true; 
+    document.getElementById('info-precio').style.display = 'none'; 
+    document.getElementById('aviso-fidelidad').style.display = 'none'; 
+    document.getElementById('esGratis').checked = false; 
+    document.getElementById('btn-cita').textContent = 'Guardar Cita'; 
+    document.getElementById('btn-cancelar-cita').style.display = 'none'; 
+    document.getElementById('card-cita').classList.remove('editando'); 
+    document.getElementById('c1').disabled = true; 
+    document.getElementById('c1').value = ''; 
+    document.getElementById('sv1').disabled = true; 
+    document.getElementById('sv1').value = ''; 
+    resetearDesdeDuracion(); 
+    document.getElementById('visualizador-horarios').style.display = 'none'; 
+    document.getElementById('alerta-solapamiento').classList.remove('visible'); 
+}
+function actualizar() {
+    document.getElementById('n1').textContent = clientes.length;
+    var hoy = new Date().toISOString().split('T')[0];
+    document.getElementById('n2').textContent = citas.filter(function(c) { return c.fecha === hoy; }).length;
+    var cobrosHoy = cobros.filter(function(c) { return c.fecha === hoy; });
+    var totalCobrosHoy = 0; cobrosHoy.forEach(function(c) { totalCobrosHoy += c.importe; });
+    document.getElementById('n4').textContent = totalCobrosHoy.toFixed(2) + '€';
+    var html2 = '';
+    var sorted = citas.slice().sort(function(a, b) { return new Date(b.fecha + 'T' + b.hora) - new Date(a.fecha + 'T' + a.hora); });
+    sorted.forEach(function(c) {
+        var estado = c.cobrado ? '<span style="background:#d1fae5;color:#065f46;padding:4px 8px;border-radius:4px;">✓ Cobrado</span>' : '<span style="background:#fef3c7;color:#92400e;padding:4px 8px;border-radius:4px;">⏳ Pendiente</span>';
+        var btnCobrar = '';
+        var esGratis = (c.esGratis === true || c.esGratis === 'true' || c.precio == 0);
+        if (c.cobrado) { btnCobrar = ''; }
+        else if (esGratis) { btnCobrar = '<button class="btn-gratis" style="background:#f59e0b;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:default;font-weight:bold;">GRATIS</button>'; }
+        else { btnCobrar = '<button class="btn-cobrar" onclick="cobrarCita(\'' + c.id + '\')">Cobrar</button>'; }
+        var gratisTag = esGratis ? ' <span style="background:#f59e0b;color:white;padding:2px 6px;border-radius:4px;">GRATIS</span>' : '';
+        var masajistaTag = getMasajistaTag(c.masajista, '12px');
+        var claseFila = c.cobrado ? 'cobrado' : (esGratis ? 'gratis' : 'pendiente-pago');
+        html2 += '<tr class="' + claseFila + '"><td>' + c.fecha + '</td><td>' + c.hora + '</td><td>' + c.cliente + '</td><td>' + c.servicio + ' (' + c.duracion + ' min)' + gratisTag + '</td><td>' + masajistaTag + '</td><td>' + (c.precio ? c.precio.toFixed(2) + '€' : '-') + '</td><td>' + estado + '</td><td>' + btnCobrar + '<button class="btn-editar" onclick="editarCita(\'' + c.id + '\')">Editar</button><button class="btn-eliminar" onclick="eliminarCita(\'' + c.id + '\')">Eliminar</button><button class="btn-whatsapp-final" onclick="enviarWhatsAppCita(\'' + c.id + '\')" title="Enviar recordatorio por WhatsApp">📱</button></td></tr>';
+    });
+    document.getElementById('tb1').innerHTML = html2;
+    var ahora = new Date();
+    var ahoraMin = ahora.getHours() * 60 + ahora.getMinutes();
+    var proximasHoy = citas.filter(function(c) { 
+        if (c.fecha !== hoy) return false;
+        var partes = c.hora.split(':');
+        var minCita = parseInt(partes[0]) * 60 + parseInt(partes[1]);
+        return minCita + TIEMPO_NOSHOW > ahoraMin;
+    }).sort(function(a, b) { return new Date(a.fecha + 'T' + a.hora) - new Date(b.fecha + 'T' + b.hora); });
+    var hd = '';
+    if (proximasHoy.length === 0) {
+        hd = '<p style="color:#64748b;text-align:center;padding:20px;">No hay citas próximas para hoy</p>';
+    } else {
+        proximasHoy.forEach(function(c) {
+            var partes = c.hora.split(':');
+            var minCita = parseInt(partes[0]) * 60 + parseInt(partes[1]);
+            var esNoShow = (minCita + TIEMPO_NOSHOW) <= ahoraMin;
+            var estilo = esNoShow ? 'background:#fee2e2;border-left:4px solid #ef4444;color:#991b1b;' : 'background:#f9fafb;';
+            var etiqueta = esNoShow ? ' <span style="background:#ef4444;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold;">❌ NO SHOW</span>' : '';
+            var masajistaInfo = getMasajistaTag(c.masajista, '11px');
+            hd += '<div style="padding:12px;margin:8px 0;border-radius:6px;' + estilo + '"><strong>' + c.cliente + '</strong> - ' + c.servicio + ' (' + c.hora + ') ' + masajistaInfo + etiqueta + '</div>';
+        });
+    }
+    document.getElementById('dc').innerHTML = hd;
+    var prox = citas.filter(function(c) { 
+        var fechaCita = new Date(c.fecha + 'T' + c.hora);
+        return fechaCita >= ahora;
+    }).sort(function(a, b) { return new Date(a.fecha + 'T' + a.hora) - new Date(b.fecha + 'T' + b.hora); })[0];
+    document.getElementById('n3').textContent = prox ? (prox.cliente + ' (' + prox.fecha + ' ' + prox.hora + ' - ' + (prox.masajista || '?') + ')') : 'Ninguna';
+}
+function actualizarTablaClientes() {
+    var lista = clientesFiltrados.length > 0 ? clientesFiltrados : clientes;
+    var html1 = '';
+    var sel = '<option value="">Cliente...</option>';
+    var selCobro = '<option value="">Cliente (opcional)...</option>';
+    lista.forEach(function(c) {
+        var puntos = c.puntosFidelidad || 0;
+        var masajesGratis = Math.floor(puntos / 10);
+        var puntosRestantes = puntos % 10;
+        var faltanParaGratis = (10 - puntosRestantes).toFixed(1);
+        var badge = '';
+        if (masajesGratis >= 2) { badge = '<span class="badge-fidelidad listo">F ' + masajesGratis + ' GRATIS</span>'; }
+        else if (masajesGratis === 1) { badge = '<span class="badge-fidelidad listo">F GRATIS (+ ' + puntosRestantes.toFixed(1) + ' pts)</span>'; }
+        else if (puntosRestantes >= 7) { badge = '<span class="badge-fidelidad cerca">F ' + faltanParaGratis + ' pts</span>'; }
+        else { badge = '<span class="badge-fidelidad normal">F ' + faltanParaGratis + ' pts</span>'; }
+        html1 += '<tr><td><strong>' + c.nombre + '</strong>' + badge + '</td><td>' + c.telefono + '</td><td>' + (c.email || '-') + '</td><td style="text-align:center;"><strong>' + puntos.toFixed(1) + '</strong></td><td><button class="btn-editar" onclick="editarCliente(\'' + c.id + '\')">Editar</button><button class="btn-editar" onclick="mostrarFichaFidelidad(\'' + c.id + '\')" style="background:#f59e0b;">F</button><button class="btn-whatsapp" onclick="enviarWhatsAppCliente(\'' + c.id + '\')" title="Enviar WhatsApp">📱</button><button class="btn-eliminar" onclick="eliminarCliente(\'' + c.id + '\')">Eliminar</button></td></tr>';
+        sel += '<option>' + c.nombre + '</option>';
+        selCobro += '<option>' + c.nombre + '</option>';
+    });
+    document.getElementById('tb2').innerHTML = html1 || '<tr><td colspan="5" style="text-align:center;">No hay clientes</td></tr>';
+    document.getElementById('cb4').innerHTML = selCobro;
+}
+function enviarWhatsAppCliente(clienteId) {
+    var cliente = clientes.find(function(c) { return c.id === clienteId; });
+    if (!cliente) { alert('❌ No se encuentra el cliente'); return; }
+    var ahora = new Date();
+    var citasFuturas = citas.filter(function(c) { 
+        return c.cliente === cliente.nombre && new Date(c.fecha + 'T' + c.hora) > ahora;
+    }).sort(function(a, b) { return new Date(a.fecha + 'T' + a.hora) - new Date(b.fecha + 'T' + b.hora); });
+    if (citasFuturas.length === 0) {
+        if (confirm('⚠️ ' + cliente.nombre + ' no tiene citas futuras programadas.\n\n¿Quieres enviar un mensaje genérico?')) {
+            var telefono = cliente.telefono.replace(/\D/g, '');
+            if (!telefono.startsWith('34')) telefono = '34' + telefono;
+            var mensaje = 'Hola ' + cliente.nombre + '!\n\nTe recordamos que en Manos de Luz - Quiromasaje Tarragona estamos a tu disposicion para tu proximo masaje. ¡Reserva tu cita cuando quieras!';
+            var url = 'whatsapp://send?phone=' + telefono + '&text=' + encodeURIComponent(mensaje);
+            window.open(url, '_blank');
+        }
+        return;
+    }
+    var proximaCita = citasFuturas[0];
+    var diasSemanaCorto = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
+    var fechaCita = new Date(proximaCita.fecha + 'T' + proximaCita.hora);
+    var diaSemana = diasSemanaCorto[fechaCita.getDay()];
+    var telefono = cliente.telefono.replace(/\D/g, '');
+    if (!telefono.startsWith('34')) telefono = '34' + telefono;
+    var mensaje = 'Hola ' + cliente.nombre + '!\n\n';
+    mensaje += 'Te recordamos tu proxima cita en Manos de Luz:\n\n';
+    mensaje += 'Dia: ' + diaSemana + ', ' + proximaCita.fecha + '\n';
+    mensaje += 'Hora: ' + proximaCita.hora + 'h\n';
+    mensaje += 'Servicio: ' + proximaCita.servicio + ' (' + proximaCita.duracion + ' min)\n\n';
+    mensaje += 'Si necesitas cambiar o cancelar la cita, avisanos con antelacion. ¡Te esperamos!';
+    if (confirm('📱 Enviar recordatorio por WhatsApp a ' + cliente.nombre + '?\n\n' + mensaje)) {
+        var url = 'whatsapp://send?phone=' + telefono + '&text=' + encodeURIComponent(mensaje);
+        window.open(url, '_blank');
+    }
+}
+function enviarWhatsAppCita(citaId) {
+    var cita = citas.find(function(c) { return c.id === citaId; });
+    if (!cita) { alert('❌ No se encuentra la cita'); return; }
+    var cliente = clientes.find(function(c) { return c.nombre === cita.cliente; });
+    if (!cliente || !cliente.telefono) {
+        alert('⚠️ No se encuentra el telefono del cliente "' + cita.cliente + '"\n\nAñade un telefono en la ficha del cliente.');
+        return;
+    }
+    var diasSemanaCorto = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
+    var fechaCita = new Date(cita.fecha + 'T' + cita.hora);
+    var diaSemana = diasSemanaCorto[fechaCita.getDay()];
+    var telefono = cliente.telefono.replace(/\D/g, '');
+    if (!telefono.startsWith('34')) telefono = '34' + telefono;
+    var mensaje = 'Hola ' + cita.cliente + '!\n\n';
+    mensaje += 'Te recordamos tu cita en Manos de Luz:\n\n';
+    mensaje += 'Dia: ' + diaSemana + ', ' + cita.fecha + '\n';
+    mensaje += 'Hora: ' + cita.hora + 'h\n';
+    mensaje += 'Servicio: ' + cita.servicio + ' (' + cita.duracion + ' min)\n\n';
+    mensaje += 'Si necesitas cambiar o cancelar la cita, avisanos con antelacion. ¡Te esperamos!';
+    if (confirm(' Enviar recordatorio por WhatsApp a ' + cita.cliente + '?\n\n' + mensaje)) {
+        var url = 'whatsapp://send?phone=' + telefono + '&text=' + encodeURIComponent(mensaje);
+        window.open(url, '_blank');
+    }
+}
+function filtrarClientes() {
+    var texto = document.getElementById('busqueda-clientes').value.toLowerCase().trim();
+    if (!texto) clientesFiltrados = [];
+    else clientesFiltrados = clientes.filter(function(c) { return (c.nombre || '').toLowerCase().includes(texto) || (c.telefono || '').includes(texto); });
+    document.getElementById('contador-resultados').textContent = (clientesFiltrados.length || clientes.length) + ' clientes';
+    actualizarTablaClientes();
+}
+function actualizarBuscadorClientes() {
+    var datalist = document.getElementById('lista-clientes');
+    if (!datalist) return;
+    datalist.innerHTML = '';
+    clientes.forEach(function(c) {
+        var option = document.createElement('option');
+        option.value = c.nombre;
+        datalist.appendChild(option);
+    });
+}
+function actualizarCaja() {
+    var hoy = new Date().toISOString().split('T')[0];
+    var total = 0, ef = 0, tar = 0, biz = 0, tra = 0;
+    cobros.forEach(function(c) { 
+        if (c.fecha === hoy) { 
+            total += c.importe; 
+            if (c.metodo === 'Efectivo') ef += c.importe; 
+            else if (c.metodo === 'Tarjeta') tar += c.importe; 
+            else if (c.metodo === 'Bizum') biz += c.importe; 
+            else if (c.metodo === 'Transferencia') tra += c.importe; 
+        } 
+    });
+    var pendiente = 0; citas.forEach(function(c) { if (!c.cobrado && c.precio > 0) pendiente += c.precio; });
+    document.getElementById('caja-hoy').textContent = total.toFixed(2) + '€';
+    document.getElementById('caja-efectivo').textContent = ef.toFixed(2) + '€';
+    document.getElementById('caja-tarjeta').textContent = tar.toFixed(2) + '€';
+    document.getElementById('caja-bizum').textContent = biz.toFixed(2) + '€';
+    document.getElementById('caja-transferencia').textContent = tra.toFixed(2) + '€';
+    document.getElementById('caja-pendiente').textContent = pendiente.toFixed(2) + '€';
+    var html = '';
+    cobros.slice().sort(function(a, b) { return new Date(b.fecha) - new Date(a.fecha); }).forEach(function(c) { html += '<tr><td>' + c.fecha + '</td><td style="font-weight:bold;color:#10b981;">' + c.importe.toFixed(2) + '€</td><td>' + c.metodo + '</td><td>' + (c.cliente || '-') + '</td><td>' + (c.concepto || '-') + '</td><td><button class="btn-eliminar" onclick="eliminarCobro(\'' + c.id + '\')">Eliminar</button></td></tr>'; });
+    document.getElementById('tb3').innerHTML = html || '<tr><td colspan="6" style="text-align:center;">No hay cobros</td></tr>';
+}
+function cobrarCita(id) {
+    var c = citas.find(function(x) { return x.id === id; });
+    if (!c) return;
+    cobroPendiente = c;
+    metodoSeleccionado = null;
+    document.getElementById('modal-cliente-info').innerHTML = '<strong>' + c.cliente + '</strong><br>' + c.servicio + ' (' + c.duracion + ' min) ' + getMasajistaTag(c.masajista, '12px');
+    document.getElementById('modal-importe').textContent = c.precio.toFixed(2) + '€';
+    document.querySelectorAll('.metodo-pago').forEach(function(el) { el.classList.remove('selected'); });
+    document.getElementById('modal-cobro').classList.add('visible');
+}
+function seleccionarMetodo(metodo, elemento) { metodoSeleccionado = metodo; document.querySelectorAll('.metodo-pago').forEach(function(el) { el.classList.remove('selected'); }); elemento.classList.add('selected'); }
+function confirmarCobro() {
+    if (!cobroPendiente || !metodoSeleccionado) { alert('Selecciona método'); return; }
+    var c = cobroPendiente;
+    db.collection('cobros').add({ fecha: c.fecha, importe: c.precio, metodo: metodoSeleccionado, cliente: c.cliente, concepto: c.servicio + ' (' + c.duracion + ' min)' + (c.esGratis ? ' [GRATIS]' : '') + ' - ' + (c.masajista || ''), notas: 'Cobro de cita del ' + c.fecha });
+    db.collection('citas').doc(c.id).update({cobrado: true});
+    cerrarModalCobro();
+    actualizarCaja();
+    actualizar();
+    mostrarEstado('✅ Cobro registrado', 2000);
+}
+function cerrarModalCobro() { document.getElementById('modal-cobro').classList.remove('visible'); cobroPendiente = null; metodoSeleccionado = null; }
+function generarTablaTarifas() {
+    if (document.getElementById('tabla-tarifas').innerHTML.trim() !== '') return;
+    var servicios = [
+        {id: 'relajante', nombre: 'Masaje relajante'},
+        {id: 'terapeutico', nombre: 'Masaje terapéutico'},
+        {id: 'descontracturante', nombre: 'Masaje descontracturante'},
+        {id: 'espalda', nombre: 'Masaje de Espalda'},
+        {id: 'piernas', nombre: 'Masaje de Piernas'},
+        {id: 'deportivo', nombre: 'Masaje deportivo'},
+        {id: 'rtp', nombre: 'Reflexología podal (RTP)'}
+    ];
+    var html = '<table><thead><tr><th>Servicio</th><th>60 min</th><th>90 min</th><th>120 min</th></tr></thead><tbody>';
+    servicios.forEach(function(serv) {
+        html += '<tr>';
+        html += '<td><strong>' + serv.nombre + '</strong></td>';
+        html += '<td><input type="number" id="precio_' + serv.id + '_60" step="0.01" min="0" style="width:80px;padding:5px;border:1px solid #d1d5db;border-radius:4px;"></td>';
+        html += '<td><input type="number" id="precio_' + serv.id + '_90" step="0.01" min="0" style="width:80px;padding:5px;border:1px solid #d1d5db;border-radius:4px;"></td>';
+        html += '<td><input type="number" id="precio_' + serv.id + '_120" step="0.01" min="0" style="width:80px;padding:5px;border:1px solid #d1d5db;border-radius:4px;"></td>';
+        html += '</tr>';
+    });
+    html += '</tbody></table>';
+    document.getElementById('tabla-tarifas').innerHTML = html;
+}
+function cargarTarifasEnFormulario() {
+    generarTablaTarifas();
+    var servicios = ['relajante', 'terapeutico', 'descontracturante', 'espalda', 'piernas', 'deportivo', 'rtp'];
+    var duraciones = ['60', '90', '120'];
+    servicios.forEach(function(serv) { 
+        duraciones.forEach(function(dur) { 
+            var input = document.getElementById('precio_' + serv + '_' + dur);
+            if (input) input.value = tarifas[serv + '_' + dur] || 0; 
+        }); 
+    });
+}
+function guardarTarifas() {
+    var nuevosPrecios = {};
+    var servicios = ['relajante', 'terapeutico', 'descontracturante', 'espalda', 'piernas', 'deportivo', 'rtp'];
+    var duraciones = ['60', '90', '120'];
+    servicios.forEach(function(serv) { duraciones.forEach(function(dur) { nuevosPrecios[serv + '_' + dur] = parseFloat(document.getElementById('precio_' + serv + '_' + dur).value) || 0; }); });
+    db.collection('tarifas').doc('precios').set(nuevosPrecios);
+    mostrarEstado('✅ Tarifas actualizadas', 2000);
+}
+function cargarTarifasPorDefecto() { 
+    if (confirm('¿Restaurar precios por defecto?')) { 
+        db.collection('tarifas').doc('precios').set(tarifasPorDefecto); 
+        document.getElementById('tabla-tarifas').innerHTML = '';
+        cargarTarifasEnFormulario();
+        mostrarEstado('✅ Precios restaurados', 2000); 
+    } 
+}
+function actualizarListadoMasajes() {
+    if (!document.getElementById('filtro-fecha-inicio')) return; // esa sección ya no existe en la página
+    var fInicio = document.getElementById('filtro-fecha-inicio').value;
+    var fFin = document.getElementById('filtro-fecha-fin').value;
+    var cliente = document.getElementById('filtro-cliente').value;
+    var servicio = document.getElementById('filtro-servicio').value;
+    var busqueda = document.getElementById('busqueda-masajes').value.toLowerCase();
+    var sel = document.getElementById('filtro-cliente');
+    if (sel.options.length <= 1) { clientes.forEach(function(c) { sel.innerHTML += '<option>' + c.nombre + '</option>'; }); }
+    var filtradas = citas.filter(function(c) {
+        if (fInicio && c.fecha < fInicio) return false;
+        if (fFin && c.fecha > fFin) return false;
+        if (cliente && c.cliente !== cliente) return false;
+        if (servicio && c.servicio !== servicio) return false;
+        if (busqueda && !(c.fecha + ' ' + c.hora + ' ' + c.cliente + ' ' + c.servicio + ' ' + (c.masajista || '')).toLowerCase().includes(busqueda)) return false;
+        return true;
+    }).sort(function(a, b) { return new Date(a.fecha + 'T' + a.hora) - new Date(b.fecha + 'T' + b.hora); });
+    var html = '';
+    filtradas.forEach(function(c) {
+        var cobro = cobros.find(function(cb) { return cb.cliente === c.cliente && cb.concepto.includes(c.servicio) && cb.fecha === c.fecha; });
+        var metodo = cobro ? cobro.metodo : '-';
+        var estado = c.cobrado ? '<span style="color:#10b981;">✓</span>' : '<span style="color:#f59e0b;">⏳</span>';
+        var masajistaInfo = getMasajistaTag(c.masajista, '11px') || '-';
+        html += '<tr><td>' + c.fecha + '</td><td>' + c.hora + '</td><td>' + c.cliente + '</td><td>' + c.servicio + '</td><td>' + masajistaInfo + '</td><td>' + c.duracion + ' min</td><td>' + c.precio.toFixed(2) + '€</td><td>' + metodo + '</td><td>' + estado + '</td></tr>';
+    });
+    document.getElementById('tb-listado-masajes').innerHTML = html || '<tr><td colspan="9" style="text-align:center;">Sin resultados</td></tr>';
+}
+function actualizarHistorico() {
+    var hoy = new Date().toISOString().split('T')[0];
+    var fInicio = document.getElementById('hist-filtro-inicio').value;
+    var fFin = document.getElementById('hist-filtro-fin').value;
+    var cliente = document.getElementById('hist-filtro-cliente').value;
+    var servicio = document.getElementById('hist-filtro-servicio').value;
+    var busqueda = document.getElementById('hist-busqueda').value.toLowerCase();
+    var sel = document.getElementById('hist-filtro-cliente');
+    if (sel.options.length <= 1) { clientes.forEach(function(c) { sel.innerHTML += '<option>' + c.nombre + '</option>'; }); }
+    var ahora = new Date();
+    var ahoraMin = ahora.getHours() * 60 + ahora.getMinutes();
+    var historicas = citas.filter(function(c) {
+        var esPasada = false;
+        if (c.fecha < hoy) esPasada = true;
+        else if (c.fecha === hoy) {
+            var partes = c.hora.split(':');
+            var minCita = parseInt(partes[0]) * 60 + parseInt(partes[1]);
+            if (minCita < ahoraMin) esPasada = true;
+        }
+        if (!esPasada) return false;
+        if (fInicio && c.fecha < fInicio) return false;
+        if (fFin && c.fecha > fFin) return false;
+        if (cliente && c.cliente !== cliente) return false;
+        if (servicio && c.servicio !== servicio) return false;
+        if (busqueda && !(c.fecha + ' ' + c.hora + ' ' + c.cliente + ' ' + c.servicio + ' ' + (c.masajista || '')).toLowerCase().includes(busqueda)) return false;
+        return true;
+    }).sort(function(a, b) { return new Date(b.fecha + 'T' + b.hora) - new Date(a.fecha + 'T' + a.hora); });
+    var html = '';
+    var totalHistorico = 0;
+    var noShows = 0;
+    historicas.forEach(function(c) {
+        var cobro = cobros.find(function(cb) { return cb.cliente === c.cliente && cb.concepto.includes(c.servicio) && cb.fecha === c.fecha; });
+        var metodo = cobro ? cobro.metodo : '-';
+        var estado = c.cobrado ? '<span style="color:#10b981;font-weight:bold;">✓ Cobrado</span>' : '<span style="color:#ef4444;font-weight:bold;"> No cobrado</span>';
+        if (c.cobrado) totalHistorico += c.precio || 0;
+        var partes = c.hora.split(':');
+        var minCita = parseInt(partes[0]) * 60 + parseInt(partes[1]);
+        var esNoShow = (minCita + TIEMPO_NOSHOW) <= ahoraMin && c.fecha === hoy && !c.cobrado;
+        if (esNoShow) noShows++;
+        var rowClass = esNoShow ? ' style="background:#fee2e2;"' : '';
+        var noShowTag = esNoShow ? ' <span style="background:#ef4444;color:white;padding:2px 6px;border-radius:4px;font-size:11px;">NO SHOW</span>' : '';
+        var masajistaInfo = getMasajistaTag(c.masajista, '11px');
+        html += '<tr' + rowClass + '><td>' + c.fecha + '</td><td>' + c.hora + '</td><td>' + c.cliente + '</td><td>' + c.servicio + '</td><td>' + masajistaInfo + '</td><td>' + c.duracion + ' min</td><td>' + (c.precio ? c.precio.toFixed(2) + '€' : '-') + '</td><td>' + metodo + '</td><td>' + estado + noShowTag + '</td></tr>';
+    });
+    document.getElementById('tb-historico').innerHTML = html || '<tr><td colspan="9" style="text-align:center;">No hay citas en el histórico</td></tr>';
+    document.getElementById('hist-total').textContent = totalHistorico.toFixed(2) + '€';
+    document.getElementById('hist-noshows').textContent = noShows;
+    document.getElementById('hist-contador').textContent = historicas.length + ' citas';
+}
+function cambiarGrafico() {
+    document.getElementById('filtro-mes').style.display = document.getElementById('grafico-periodo').value === 'mes' ? 'flex' : 'none';
+    document.getElementById('filtro-anio').style.display = document.getElementById('grafico-periodo').value === 'año' ? 'block' : 'none';
+    actualizarGraficos();
+}
+function inicializarGraficos() {
+    var anio = new Date().getFullYear();
+    document.getElementById('grafico-anio').innerHTML = '';
+    document.getElementById('grafico-anio2').innerHTML = '';
+    for (var i = anio; i >= anio - 5; i--) { document.getElementById('grafico-anio').innerHTML += '<option value="' + i + '">' + i + '</option>'; document.getElementById('grafico-anio2').innerHTML += '<option value="' + i + '">' + i + '</option>'; }
+    document.getElementById('grafico-mes').value = new Date().getMonth();
+    actualizarGraficos();
+}
+function actualizarGraficos() {
+    var periodo = document.getElementById('grafico-periodo').value;
+    var ctx1 = document.getElementById('graficoIngresos').getContext('2d');
+    var ctx2 = document.getElementById('graficoMetodos').getContext('2d');
+    if (graficoIngresos) graficoIngresos.destroy();
+    if (graficoMetodos) graficoMetodos.destroy();
+    var mValores = [0, 0, 0, 0];
+    if (periodo === 'mes') {
+        var mes = parseInt(document.getElementById('grafico-mes').value);
+        var anio = parseInt(document.getElementById('grafico-anio').value);
+        var dias = new Date(anio, mes + 1, 0).getDate();
+        var labels = [];
+        var valores = [];
+        for (var d = 1; d <= dias; d++) {
+            var fStr = anio + '-' + String(mes + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+            labels.push(String(d).padStart(2, '0') + '/' + String(mes + 1).padStart(2, '0') + '/' + anio);
+            var total = 0;
+            cobros.filter(function(c) { return c.fecha === fStr; }).forEach(function(c) { total += c.importe; if(c.metodo==='Efectivo') mValores[0]+=c.importe; else if(c.metodo==='Tarjeta') mValores[1]+=c.importe; else if(c.metodo==='Bizum') mValores[2]+=c.importe; else if(c.metodo==='Transferencia') mValores[3]+=c.importe; });
+            valores.push(total);
+        }
+        var tituloGrafico = 'CAJA - ' + mesesAnio[mes].toUpperCase() + ' ' + anio;
+        graficoIngresos = new Chart(ctx1, { type: 'bar', data: { labels: labels, datasets: [{ label: 'Ingresos (€)', data: valores, backgroundColor: '#1a5276', borderColor: '#1a5276', borderWidth: 1 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: tituloGrafico, font: { size: 18, weight: 'bold' }, padding: { bottom: 20 } }, legend: { display: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: 'Euros (€)' }, grid: { color: 'rgba(0,0,0,0.05)' } }, x: { ticks: { maxRotation: 90, minRotation: 45, font: { size: 10 } }, grid: { display: false } } } } });
+    } else if (periodo === 'año') {
+        var anio2 = parseInt(document.getElementById('grafico-anio2').value);
+        var meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+        var labels = [];
+        var valores = [];
+        for (var m = 0; m < 12; m++) {
+            labels.push(meses[m] + '/' + anio2);
+            var total = 0;
+            cobros.filter(function(c) { var fc = new Date(c.fecha); return fc.getFullYear() === anio2 && fc.getMonth() === m; }).forEach(function(c) { total += c.importe; if(c.metodo==='Efectivo') mValores[0]+=c.importe; else if(c.metodo==='Tarjeta') mValores[1]+=c.importe; else if(c.metodo==='Bizum') mValores[2]+=c.importe; else if(c.metodo==='Transferencia') mValores[3]+=c.importe; });
+            valores.push(total);
+        }
+        graficoIngresos = new Chart(ctx1, { type: 'bar', data: { labels: labels, datasets: [{ label: 'Ingresos (€)', data: valores, backgroundColor: '#1a5276', borderColor: '#1a5276', borderWidth: 1 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'CAJA - AÑO ' + anio2, font: { size: 18, weight: 'bold' }, padding: { bottom: 20 } }, legend: { display: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: 'Euros (€)' }, grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } } } });
+    }
+    graficoMetodos = new Chart(ctx2, { type: 'doughnut', data: { labels: ['Efectivo', 'Tarjeta', 'Bizum', 'Transferencia'], datasets: [{ data: mValores, backgroundColor: ['#1a5276', '#2980b9', '#8b5cf6', '#f59e0b'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Distribución por Método', font: { size: 16, weight: 'bold' }, padding: { bottom: 15 } } } } });
+}
+function actualizarTablaAuditoria() {
+    var html = '';
+    if (auditoria.length === 0) {
+        html = '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:30px;">📋 No hay registros de eliminaciones</td></tr>';
+    } else {
+        auditoria.forEach(function(reg) {
+            var fechaEliminacion = reg.fecha ? new Date(reg.fecha).toLocaleString('es-ES') : '-';
+            var cliente = (reg.citaEliminada && reg.citaEliminada.cliente) ? reg.citaEliminada.cliente : '-';
+            var servicio = (reg.citaEliminada && reg.citaEliminada.servicio) ? reg.citaEliminada.servicio : '-';
+            var fechaCita = (reg.citaEliminada && reg.citaEliminada.fecha) ? reg.citaEliminada.fecha : '-';
+            var horaCita = (reg.citaEliminada && reg.citaEliminada.hora) ? reg.citaEliminada.hora : '-';
+            var precio = (reg.citaEliminada && reg.citaEliminada.precio) ? reg.citaEliminada.precio.toFixed(2) + '€' : '-';
+            var estadoPago = reg.estadoPago || '-';
+            var estadoColor = estadoPago === 'COBRADA' ? '#ef4444' : '#f59e0b';
+            var motivo = reg.motivo || 'No especificado';
+            var usuario = reg.usuario || 'Usuario local';
+            html += '<tr>';
+            html += '<td>' + fechaEliminacion + '</td>';
+            html += '<td><strong>' + cliente + '</strong></td>';
+            html += '<td>' + servicio + '<br><small style="color:#64748b;">' + fechaCita + ' ' + horaCita + '</small></td>';
+            html += '<td>' + precio + '</td>';
+            html += '<td><span style="background:' + estadoColor + ';color:white;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:bold;">' + estadoPago + '</span></td>';
+            html += '<td>' + motivo + '<br><small style="color:#64748b;">Por: ' + usuario + '</small></td>';
+            html += '</tr>';
+        });
+    }
+    document.getElementById('tb-auditoria').innerHTML = html;
+    document.getElementById('contador-auditoria').textContent = auditoria.length + ' registros';
+}
+function inicializarFiltrosCaja() {
+    var hoy = new Date();
+    var anioActual = hoy.getFullYear();
+    var mesActual = hoy.getMonth();
+    var diaActual = hoy.toISOString().split('T')[0];
+    document.getElementById('filtro-caja-dia').value = diaActual;
+    document.getElementById('filtro-caja-mes').value = mesActual;
+    var selectAnio = document.getElementById('filtro-caja-anio');
+    if (selectAnio.options.length <= 1) {
+        selectAnio.innerHTML = '';
+        for (var i = anioActual; i >= anioActual - 5; i--) {
+            selectAnio.innerHTML += '<option value="' + i + '">' + i + '</option>';
+        }
+    }
+    selectAnio.value = anioActual;
+    document.getElementById('filtro-caja-desde').value = '';
+    document.getElementById('filtro-caja-hasta').value = '';
+    var selCliente = document.getElementById('filtro-caja-cliente');
+    if (selCliente.options.length <= 1) {
+        selCliente.innerHTML = '<option value="">Todos los clientes</option>';
+        clientes.forEach(function(c) { selCliente.innerHTML += '<option>' + c.nombre + '</option>'; });
+    }
+    cambiarFiltroCaja();
+}
+function cambiarFiltroCaja() {
+    var tipo = document.getElementById('filtro-caja-tipo').value;
+    document.getElementById('filtro-caja-dia').style.display = tipo === 'dia' ? 'inline-block' : 'none';
+    document.getElementById('filtro-caja-mes').style.display = tipo === 'mes' ? 'inline-block' : 'none';
+    document.getElementById('filtro-caja-anio').style.display = (tipo === 'mes' || tipo === 'anio') ? 'inline-block' : 'none';
+    document.getElementById('filtro-caja-desde').style.display = tipo === 'rango' ? 'inline-block' : 'none';
+    document.getElementById('filtro-caja-hasta').style.display = tipo === 'rango' ? 'inline-block' : 'none';
+}
+function aplicarFiltrosCaja() {
+    var tipo = document.getElementById('filtro-caja-tipo').value;
+    var metodo = document.getElementById('filtro-caja-metodo').value;
+    var cliente = document.getElementById('filtro-caja-cliente').value;
+    var cobrosFiltrados = cobros.slice();
+    if (tipo === 'dia') {
+        var dia = document.getElementById('filtro-caja-dia').value;
+        if (dia) cobrosFiltrados = cobrosFiltrados.filter(function(c) { return c.fecha === dia; });
+    } else if (tipo === 'mes') {
+        var mes = parseInt(document.getElementById('filtro-caja-mes').value);
+        var anio = parseInt(document.getElementById('filtro-caja-anio').value);
+        cobrosFiltrados = cobrosFiltrados.filter(function(c) {
+            var f = new Date(c.fecha);
+            return f.getFullYear() === anio && f.getMonth() === mes;
+        });
+    } else if (tipo === 'anio') {
+        var anio2 = parseInt(document.getElementById('filtro-caja-anio').value);
+        cobrosFiltrados = cobrosFiltrados.filter(function(c) { return new Date(c.fecha).getFullYear() === anio2; });
+    } else if (tipo === 'rango') {
+        var desde = document.getElementById('filtro-caja-desde').value;
+        var hasta = document.getElementById('filtro-caja-hasta').value;
+        if (desde) cobrosFiltrados = cobrosFiltrados.filter(function(c) { return c.fecha >= desde; });
+        if (hasta) cobrosFiltrados = cobrosFiltrados.filter(function(c) { return c.fecha <= hasta; });
+    }
+    if (metodo) cobrosFiltrados = cobrosFiltrados.filter(function(c) { return c.metodo === metodo; });
+    if (cliente) cobrosFiltrados = cobrosFiltrados.filter(function(c) { return c.cliente === cliente; });
+    cobrosFiltrados.sort(function(a, b) { return new Date(b.fecha) - new Date(a.fecha); });
+    var total = 0, ef = 0, tar = 0, biz = 0, tra = 0;
+    var html = '';
+    cobrosFiltrados.forEach(function(c) {
+        total += c.importe;
+        if (c.metodo === 'Efectivo') ef += c.importe;
+        else if (c.metodo === 'Tarjeta') tar += c.importe;
+        else if (c.metodo === 'Bizum') biz += c.importe;
+        else if (c.metodo === 'Transferencia') tra += c.importe;
+        html += '<tr><td>' + c.fecha + '</td><td style="font-weight:bold;color:#10b981;">' + c.importe.toFixed(2) + '€</td><td>' + c.metodo + '</td><td>' + (c.cliente || '-') + '</td><td>' + (c.concepto || '-') + '</td><td>' + (c.notas || '-') + '</td></tr>';
+    });
+    document.getElementById('tb-caja-detallada').innerHTML = html || '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:20px;">No hay cobros con estos filtros</td></tr>';
+    document.getElementById('caja-det-total').textContent = total.toFixed(2) + '€';
+    document.getElementById('caja-det-efectivo').textContent = ef.toFixed(2) + '€';
+    document.getElementById('caja-det-tarjeta').textContent = tar.toFixed(2) + '€';
+    document.getElementById('caja-det-bizum').textContent = biz.toFixed(2) + '€';
+    document.getElementById('caja-det-transferencia').textContent = tra.toFixed(2) + '€';
+    document.getElementById('caja-det-numero').textContent = cobrosFiltrados.length;
+}
+function limpiarFiltrosCaja() {
+    document.getElementById('filtro-caja-tipo').value = 'dia';
+    document.getElementById('filtro-caja-metodo').value = '';
+    document.getElementById('filtro-caja-cliente').value = '';
+    inicializarFiltrosCaja();
+    aplicarFiltrosCaja();
+}
+function exportarCajaExcel() {
+    var filas = document.querySelectorAll('#tb-caja-detallada tr');
+    if (filas.length === 0 || (filas.length === 1 && filas[0].querySelector('td[colspan]'))) {
+        alert('⚠️ No hay datos para exportar. Aplica un filtro primero.');
+        return;
+    }
+    var tipo = document.getElementById('filtro-caja-tipo').value;
+    var metodo = document.getElementById('filtro-caja-metodo').value;
+    var cliente = document.getElementById('filtro-caja-cliente').value;
+    var nombreArchivo = 'caja';
+    if (tipo === 'dia') nombreArchivo += '_' + document.getElementById('filtro-caja-dia').value;
+    else if (tipo === 'mes') nombreArchivo += '_' + mesesAnio[parseInt(document.getElementById('filtro-caja-mes').value)] + '_' + document.getElementById('filtro-caja-anio').value;
+    else if (tipo === 'anio') nombreArchivo += '_' + document.getElementById('filtro-caja-anio').value;
+    else if (tipo === 'rango') nombreArchivo += '_' + document.getElementById('filtro-caja-desde').value + '_a_' + document.getElementById('filtro-caja-hasta').value;
+    if (metodo) nombreArchivo += '_' + metodo;
+    if (cliente) nombreArchivo += '_' + cliente.replace(/\s+/g, '_');
+    var csv = '\uFEFF';
+    csv += 'Fecha;Importe (€);Método;Cliente;Concepto;Notas\n';
+    cobros.forEach(function(c) {
+        var tipo2 = document.getElementById('filtro-caja-tipo').value;
+        var metodo2 = document.getElementById('filtro-caja-metodo').value;
+        var cliente2 = document.getElementById('filtro-caja-cliente').value;
+        var incluir = true;
+        if (tipo2 === 'dia') { var dia = document.getElementById('filtro-caja-dia').value; if (dia && c.fecha !== dia) incluir = false; }
+        else if (tipo2 === 'mes') { var mes = parseInt(document.getElementById('filtro-caja-mes').value); var anio = parseInt(document.getElementById('filtro-caja-anio').value); var f = new Date(c.fecha); if (f.getFullYear() !== anio || f.getMonth() !== mes) incluir = false; }
+        else if (tipo2 === 'anio') { var anio2 = parseInt(document.getElementById('filtro-caja-anio').value); if (new Date(c.fecha).getFullYear() !== anio2) incluir = false; }
+        else if (tipo2 === 'rango') { var desde = document.getElementById('filtro-caja-desde').value; var hasta = document.getElementById('filtro-caja-hasta').value; if (desde && c.fecha < desde) incluir = false; if (hasta && c.fecha > hasta) incluir = false; }
+        if (metodo2 && c.metodo !== metodo2) incluir = false;
+        if (cliente2 && c.cliente !== cliente2) incluir = false;
+        if (incluir) {
+            var concepto = (c.concepto || '').replace(/;/g, ',');
+            var notas = (c.notas || '').replace(/;/g, ',');
+            var clienteTxt = (c.cliente || '').replace(/;/g, ',');
+            csv += c.fecha + ';' + c.importe.toFixed(2).replace('.', ',') + ';' + c.metodo + ';' + clienteTxt + ';' + concepto + ';' + notas + '\n';
+        }
+    });
+    var total = document.getElementById('caja-det-total').textContent;
+    var efectivo = document.getElementById('caja-det-efectivo').textContent;
+    var tarjeta = document.getElementById('caja-det-tarjeta').textContent;
+    var bizum = document.getElementById('caja-det-bizum').textContent;
+    var transferencia = document.getElementById('caja-det-transferencia').textContent;
+    var numero = document.getElementById('caja-det-numero').textContent;
+    csv += '\n';
+    csv += 'RESUMEN;;;;;\n';
+    csv += 'Total cobros;' + numero + ';;;;\n';
+    csv += 'TOTAL;' + total.replace('.', ',') + ';;;;\n';
+    csv += 'Efectivo;' + efectivo.replace('.', ',') + ';;;;\n';
+    csv += 'Tarjeta;' + tarjeta.replace('.', ',') + ';;;;\n';
+    csv += 'Bizum;' + bizum.replace('.', ',') + ';;;;\n';
+    csv += 'Transferencia;' + transferencia.replace('.', ',') + ';;;;\n';
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = nombreArchivo + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+    mostrarEstado('📥 Exportado a Excel', 3000);
+}
+function actualizarCajaDetallada() {
+    if (document.getElementById('s4').classList.contains('active')) {
+        aplicarFiltrosCaja();
+    }
+}
+function mostrarEstado(mensaje, duracion) { var el = document.getElementById('estado'); el.textContent = mensaje; el.classList.add('visible'); setTimeout(function() { el.classList.remove('visible'); }, duracion); }
+window.onload = function() {
+    actualizarReloj();
+    setInterval(actualizarReloj, 1000);
+    document.getElementById('login-form').onsubmit = entrar;
+    auth.onAuthStateChanged(function(user) {
+        if (user) {
+            document.body.classList.remove('sin-sesion');
+            document.getElementById('usuario-sesion').textContent = user.email;
+            if (!sincronizacionIniciada) { sincronizacionIniciada = true; iniciarSincronizacion(); }
+        } else {
+            document.body.classList.add('sin-sesion');
+            setTimeout(function() { document.getElementById('login-email').focus(); }, 100);
+        }
+    });
+    document.getElementById('d1').valueAsDate = new Date();
+    document.getElementById('cb1').valueAsDate = new Date();
+    document.getElementById('f2').onsubmit = guardarCliente;
+    document.getElementById('f1').onsubmit = guardarCita;
+    document.getElementById('f3').onsubmit = function(e) { 
+        e.preventDefault(); 
+        var fechaCobro = document.getElementById('cb1').value;
+        var importeCobro = parseFloat(document.getElementById('cb2').value);
+        var metodoCobro = document.getElementById('cb3').value;
+        var clienteCobro = document.getElementById('cb4').value;
+        var conceptoCobro = document.getElementById('cb5').value;
+        var notasCobro = document.getElementById('cb6').value;
+        if (!fechaCobro || !importeCobro || !metodoCobro) { alert('❌ Completa fecha, importe y método de pago'); return; }
+        db.collection('cobros').add({ 
+            fecha: fechaCobro, 
+            importe: importeCobro, 
+            metodo: metodoCobro, 
+            cliente: clienteCobro, 
+            concepto: conceptoCobro, 
+            notas: notasCobro 
+        }).then(function() {
+            actualizarCaja();
+            document.getElementById('f3').reset();
+            document.getElementById('cb1').valueAsDate = new Date();
+            mostrarEstado('✅ Cobro registrado', 2000);
+        }).catch(function(err) {
+            alert('❌ Error al registrar cobro: ' + err.message);
+        });
+    };
+    document.getElementById('t1').addEventListener('click', function(e) { if (!this.disabled && document.getElementById('d1').value && document.getElementById('masajista').value) abrirSelectorHoras(); });
+    document.getElementById('modal-cobro').addEventListener('click', function(e) { if (e.target === this) cerrarModalCobro(); });
+    document.getElementById('modal-password').addEventListener('click', function(e) { if (e.target === this) cerrarModalPassword(); });
+    document.getElementById('p1').addEventListener('input', function() { var btn = document.getElementById('btn-cita'); btn.disabled = !(this.value && parseFloat(this.value) > 0); btn.textContent = btn.disabled ? 'Introduce el precio' : 'Guardar Cita'; });
+    document.getElementById('esGratis').addEventListener('change', aplicarLogicaGratis);
+    document.getElementById('d1').addEventListener('change', onFechaHoraChange);
+    document.getElementById('masajista').addEventListener('change', onMasajistaChange);
+    document.getElementById('b1').onclick = function() { cambiar(1); };
+    document.getElementById('b2').onclick = function() { cambiar(2); };
+    document.getElementById('b3').onclick = function() { cambiar(3); actualizarTablaClientes(); };
+    document.getElementById('b4').onclick = function() { cambiar(4); inicializarGraficos(); actualizarCaja(); actualizarListadoMasajes(); };
+    document.getElementById('b6').onclick = function() { cambiar(6); };
+    document.getElementById('b7').onclick = function() { cambiar(5); cargarTarifasEnFormulario(); };
+    document.getElementById('b8').onclick = function() { cambiar(8); actualizarTablaAuditoria(); };
+    document.getElementById('btn-exportar').onclick = exportarDatos;
+    document.getElementById('btn-importar').onclick = function() { document.getElementById('input-importar').click(); };
+    document.getElementById('btn-reset').onclick = resetearBaseDatos;
+    document.getElementById('input-importar').onchange = function(e) { var file = e.target.files[0]; if (file) importarDatos(file); e.target.value = ''; };
+    document.getElementById('hist-filtro-inicio').onchange = actualizarHistorico;
+    document.getElementById('hist-filtro-fin').onchange = actualizarHistorico;
+    document.getElementById('hist-filtro-cliente').onchange = actualizarHistorico;
+    document.getElementById('hist-filtro-servicio').onchange = actualizarHistorico;
+    document.getElementById('hist-busqueda').oninput = actualizarHistorico;
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./service-worker.js').then(function(reg) { console.log('✅ SW registrado'); }).catch(function(err) { console.log('❌ Error:', err); }); }
+};
+</script>
+</head>
+<body class="sin-sesion">
+<div id="pantalla-login">
+  <form id="login-form" class="login-caja" autocomplete="on">
+    <div class="login-logo">✋✨</div>
+    <h1>Manos de Luz</h1>
+    <p class="login-sub">Gestión del centro</p>
+    <label for="login-email">Correo electrónico</label>
+    <input type="email" id="login-email" autocomplete="username" required>
+    <label for="login-pass">Contraseña</label>
+    <input type="password" id="login-pass" autocomplete="current-password" required>
+    <div id="login-error"></div>
+    <button type="submit" id="login-btn" class="btn btn-primary">Entrar</button>
+    <button type="button" class="login-olvido" onclick="olvideContrasena()">¿Has olvidado la contraseña?</button>
+  </form>
+</div>
+<div class="header-container">
+<div class="header">
+<div class="barra-usuario"><span id="usuario-sesion"></span><button onclick="salir()" title="Cerrar sesión">Salir</button></div>
+<h1>✋ Manos de Luz</h1>
+<div class="reloj">
+<div id="reloj-fecha"></div>
+<div id="reloj-hora"></div>
+</div>
+</div>
+<div class="nav">
+<button id="b1" class="active" onclick="cambiar(1)">🏠 Inicio</button>
+<button id="b2" onclick="cambiar(2)">📅 Citas</button>
+<button id="b3" onclick="cambiar(3)">👥 Clientes</button>
+<button id="b4" onclick="cambiar(4)">💰 Caja</button>
+<button id="b7" onclick="cambiar(5)">💲 Tarifas</button>
+<button id="b6" onclick="cambiar(6)">📊 Histórico</button>
+<button id="b8" onclick="cambiar(8)">🔍 Auditoría</button>
+<button id="b5" onclick="cambiar(7)">⚙️ Config</button>
+</div>
+</div>
+<div id="s1" class="seccion active">
+<div class="stats">
+<div class="stat-card"><div class="numero" id="n1">0</div><div class="etiqueta">Clientes</div></div>
+<div class="stat-card"><div class="numero" id="n2">0</div><div class="etiqueta">Citas hoy</div></div>
+<div class="stat-card"><div class="numero" id="n3">-</div><div class="etiqueta">Próxima cita</div></div>
+<div class="stat-card"><div class="numero" id="n4">0€</div><div class="etiqueta">Caja hoy</div></div>
+</div>
+<div class="card">
+<h2>📅 Próximas citas de hoy</h2>
+<div id="dc"></div>
+</div>
+</div>
+<div id="s2" class="seccion">
+<div class="card" id="card-cita">
+<h2> Nueva Cita</h2>
+<form id="f1">
+<div class="form-row">
+<div class="form-group"><label>Fecha</label><input type="date" id="d1" required></div>
+<div class="form-group"><label>Hora</label><input type="time" id="t1" required></div>
+</div>
+<div class="form-group"><label>Camilla</label>
+<select id="masajista" required>
+<option value="Camilla1">Camilla 1 (Luz)</option>
+<option value="Camilla2">Camilla 2 (Laura)</option>
+</select>
+</div>
+<div id="visualizador-horarios">
+<h3>Horario disponible para <span id="fecha-seleccionada"></span></h3>
+<div id="horario-grid"></div>
+</div>
+<div id="alerta-solapamiento"><span id="mensaje-solapamiento"></span></div>
+<div class="form-group"><label>Cliente</label><input type="text" id="c1" list="lista-clientes" required disabled onchange="onClienteChange()"><datalist id="lista-clientes"></datalist></div>
+<div class="form-group"><label>Servicio</label><select id="sv1" required disabled onchange="onServicioChange()"><option>Tipo de masaje...</option><option>Masaje relajante</option><option>Masaje terapéutico</option><option>Masaje descontracturante</option><option>Masaje de Espalda</option><option>Masaje de Piernas</option><option>Masaje deportivo</option><option>Reflexología podal (RTP)</option></select></div>
+<div id="duracion-container" class="deshabilitado">
+<label>Duración:</label>
+<label><input type="radio" name="duracion" value="60" id="dur60" disabled onchange="onDuracionChange()"> 60 min</label>
+<label><input type="radio" name="duracion" value="90" id="dur90" disabled onchange="onDuracionChange()"> 90 min</label>
+<label><input type="radio" name="duracion" value="120" id="dur120" disabled onchange="onDuracionChange()"> 120 min</label>
+</div>
+<div id="info-precio">Precio tarifa: <span id="precio-tarifa">0€</span></div>
+<div id="aviso-fidelidad"></div>
+<div class="form-group"><label>Precio (€)</label><input type="number" id="p1" step="0.01" min="0" required disabled></div>
+<label id="label-gratis" class="deshabilitado"><input type="checkbox" id="esGratis" disabled> Es masaje GRATIS (consume 10 puntos de fidelidad)</label>
+<div class="form-group"><label>Notas</label><textarea id="nt1" rows="2" disabled></textarea></div>
+<button type="submit" class="btn btn-primary" id="btn-cita" disabled>Completa todos los campos</button>
+<button type="button" class="btn btn-secondary" id="btn-cancelar-cita" style="display:none;" onclick="cancelarEdicionCita()">Cancelar</button>
+</form>
+</div>
+<div class="card">
+<h2> Citas programadas</h2>
+<table><thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Servicio</th><th>Camilla</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tb1"></tbody></table>
+</div>
+</div>
+<div id="s3" class="seccion">
+<div class="card" id="card-cliente">
+<h2> Nuevo Cliente</h2>
+<form id="f2">
+<div class="form-group"><label>Nombre</label><input type="text" id="nm1" required></div>
+<div class="form-group"><label>Teléfono</label><input type="tel" id="ph1" required></div>
+<div class="form-group"><label>Email</label><input type="email" id="em1"></div>
+<div class="form-group"><label>Notas</label><textarea id="nt2" rows="2"></textarea></div>
+<button type="submit" class="btn btn-primary" id="btn-cliente">Guardar Cliente</button>
+<button type="button" class="btn btn-secondary" id="btn-cancelar-cliente" style="display:none;" onclick="cancelarEdicionCliente()">Cancelar</button>
+</form>
+<div id="ficha-fidelidad"><div id="contenido-fidelidad"></div></div>
+</div>
+<div class="card">
+<h2>📋 Lista de Clientes</h2>
+<input type="text" id="busqueda-clientes" placeholder="🔍 Buscar por nombre o teléfono..." oninput="filtrarClientes()">
+<div id="contador-resultados"></div>
+<table><thead><tr><th>Nombre</th><th>Teléfono</th><th>Email</th><th>Puntos</th><th>Acciones</th></tr></thead><tbody id="tb2"></tbody></table>
+</div>
+</div>
+<div id="s4" class="seccion">
+<div class="card">
+<h2>💰 Caja de Hoy</h2>
+<div class="stats">
+<div class="stat-card"><div class="numero" id="caja-hoy">0€</div><div class="etiqueta">Total hoy</div></div>
+<div class="stat-card"><div class="numero" id="caja-efectivo">0€</div><div class="etiqueta">Efectivo</div></div>
+<div class="stat-card"><div class="numero" id="caja-tarjeta">0€</div><div class="etiqueta">Tarjeta</div></div>
+<div class="stat-card"><div class="numero" id="caja-bizum">0€</div><div class="etiqueta">Bizum</div></div>
+<div class="stat-card"><div class="numero" id="caja-transferencia">0€</div><div class="etiqueta">Transferencia</div></div>
+<div class="stat-card"><div class="numero" id="caja-pendiente">0€</div><div class="etiqueta">Pendiente</div></div>
+</div>
+</div>
+<div class="card">
+<h2>📈 Gráficos de Ingresos</h2>
+<div class="filtros-container">
+<label><strong>Período:</strong></label>
+<select id="grafico-periodo" onchange="cambiarGrafico()"><option value="mes">Por Mes</option><option value="año">Por Año</option></select>
+<div id="filtro-mes" style="display:flex;gap:10px;">
+<select id="grafico-mes" onchange="actualizarGraficos()"><option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option><option value="3">Abril</option><option value="4">Mayo</option><option value="5">Junio</option><option value="6">Julio</option><option value="7">Agosto</option><option value="8">Septiembre</option><option value="9">Octubre</option><option value="10">Noviembre</option><option value="11">Diciembre</option></select>
+<select id="grafico-anio" onchange="actualizarGraficos()"></select>
+</div>
+<select id="grafico-anio2" onchange="actualizarGraficos()" style="display:none;"></select>
+</div>
+<div class="grafico-container"><canvas id="graficoIngresos"></canvas></div>
+<div class="grafico-container-pequeno"><canvas id="graficoMetodos"></canvas></div>
+</div>
+<div class="card">
+<h2>📊 Caja Detallada</h2>
+<p style="color:#64748b;margin-bottom:15px;">Consulta y filtra todos los cobros por período, método o cliente. Exporta a Excel cuando lo necesites.</p>
+<div class="filtros-container">
+<div class="form-group" style="margin-bottom:0;">
+<label><strong>Filtrar por:</strong></label>
+<select id="filtro-caja-tipo" onchange="cambiarFiltroCaja()">
+<option value="dia">Día específico</option>
+<option value="mes">Mes completo</option>
+<option value="anio">Año completo</option>
+<option value="rango">Rango de fechas</option>
+</select>
+</div>
+<input type="date" id="filtro-caja-dia" title="Día específico">
+<select id="filtro-caja-mes" title="Mes">
+<option value="0">Enero</option>
+<option value="1">Febrero</option>
+<option value="2">Marzo</option>
+<option value="3">Abril</option>
+<option value="4">Mayo</option>
+<option value="5">Junio</option>
+<option value="6">Julio</option>
+<option value="7">Agosto</option>
+<option value="8">Septiembre</option>
+<option value="9">Octubre</option>
+<option value="10">Noviembre</option>
+<option value="11">Diciembre</option>
+</select>
+<select id="filtro-caja-anio" title="Año"></select>
+<input type="date" id="filtro-caja-desde" title="Desde">
+<input type="date" id="filtro-caja-hasta" title="Hasta">
+<div class="form-group" style="margin-bottom:0;">
+<label><strong>Método:</strong></label>
+<select id="filtro-caja-metodo">
+<option value="">Todos</option>
+<option>Efectivo</option>
+<option>Tarjeta</option>
+<option>Bizum</option>
+<option>Transferencia</option>
+</select>
+</div>
+<div class="form-group" style="margin-bottom:0;">
+<label><strong>Cliente:</strong></label>
+<select id="filtro-caja-cliente">
+<option value="">Todos</option>
+</select>
+</div>
+<button class="btn btn-primary" onclick="aplicarFiltrosCaja()">🔍 Filtrar</button>
+<button class="btn btn-secondary" onclick="limpiarFiltrosCaja()">🔄 Limpiar</button>
+</div>
+<div class="stats">
+<div class="stat-card"><div class="numero" id="caja-det-total">0€</div><div class="etiqueta">Total</div></div>
+<div class="stat-card"><div class="numero" id="caja-det-efectivo">0€</div><div class="etiqueta">Efectivo</div></div>
+<div class="stat-card"><div class="numero" id="caja-det-tarjeta">0€</div><div class="etiqueta">Tarjeta</div></div>
+<div class="stat-card"><div class="numero" id="caja-det-bizum">0€</div><div class="etiqueta">Bizum</div></div>
+<div class="stat-card"><div class="numero" id="caja-det-transferencia">0€</div><div class="etiqueta">Transferencia</div></div>
+<div class="stat-card"><div class="numero" id="caja-det-numero">0</div><div class="etiqueta">Nº cobros</div></div>
+</div>
+<button class="btn btn-success" onclick="exportarCajaExcel()" style="margin-bottom:15px;"> Exportar a Excel</button>
+<table>
+<thead>
+<tr>
+<th>Fecha</th>
+<th>Importe</th>
+<th>Método</th>
+<th>Cliente</th>
+<th>Concepto</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody id="tb-caja-detallada"></tbody>
+</table>
+</div>
+<div class="card">
+<h2> Registrar Cobro Manual</h2>
+<form id="f3">
+<div class="form-row-3">
+<div class="form-group"><label>Fecha</label><input type="date" id="cb1" required></div>
+<div class="form-group"><label>Importe (€)</label><input type="number" id="cb2" step="0.01" min="0" required></div>
+<div class="form-group"><label>Método</label><select id="cb3" required><option value="">Seleccionar...</option><option>Efectivo</option><option>Tarjeta</option><option>Bizum</option><option>Transferencia</option></select></div>
+</div>
+<div class="form-group"><label>Cliente (opcional)</label><select id="cb4"></select></div>
+<div class="form-group"><label>Concepto</label><input type="text" id="cb5"></div>
+<div class="form-group"><label>Notas</label><textarea id="cb6" rows="2"></textarea></div>
+<button type="submit" class="btn btn-primary">Registrar Cobro</button>
+</form>
+</div>
+<div class="card">
+<h2>📋 Movimientos de Caja</h2>
+<table><thead><tr><th>Fecha</th><th>Importe</th><th>Método</th><th>Cliente</th><th>Concepto</th><th>Acciones</th></tr></thead><tbody id="tb3"></tbody></table>
+</div>
+</div>
+<div id="s5" class="seccion">
+<div class="card">
+<h2>💲 Gestión de Tarifas</h2>
+<p style="color:#64748b;margin-bottom:15px;">Modifica los precios de los servicios. Los cambios se aplican automáticamente a las nuevas citas.</p>
+<div id="tabla-tarifas"></div>
+<button class="btn btn-primary" onclick="guardarTarifas()">💾 Guardar Tarifas</button>
+<button class="btn btn-warning" onclick="cargarTarifasPorDefecto()">🔄 Restaurar precios por defecto</button>
+</div>
+</div>
+<div id="s6" class="seccion">
+<div class="card">
+<h2>📊 Histórico de Citas</h2>
+<div class="filtros-container">
+<input type="date" id="hist-filtro-inicio" title="Fecha inicio">
+<input type="date" id="hist-filtro-fin" title="Fecha fin">
+<select id="hist-filtro-cliente"><option value="">Todos los clientes</option></select>
+<select id="hist-filtro-servicio"><option value="">Todos los servicios</option><option>Masaje relajante</option><option>Masaje terapéutico</option><option>Masaje descontracturante</option><option>Masaje de Espalda</option><option>Masaje de Piernas</option><option>Masaje deportivo</option><option>Reflexología podal (RTP)</option></select>
+<input type="text" id="hist-busqueda" placeholder="🔍 Buscar...">
+</div>
+<div class="stats">
+<div class="stat-card"><div class="numero" id="hist-contador">0</div><div class="etiqueta">Citas</div></div>
+<div class="stat-card"><div class="numero" id="hist-total">0€</div><div class="etiqueta">Total cobrado</div></div>
+<div class="stat-card"><div class="numero" id="hist-noshows">0</div><div class="etiqueta">No Shows</div></div>
+</div>
+<table><thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Servicio</th><th>Camilla</th><th>Duración</th><th>Precio</th><th>Método</th><th>Estado</th></tr></thead><tbody id="tb-historico"></tbody></table>
+</div>
+</div>
+<div id="s7" class="seccion">
+<div class="card">
+<h2>⚙️ Configuración</h2>
+<h3>📦 Copia de Seguridad</h3>
+<p style="color:#64748b;margin-bottom:10px;">Exporta todos los datos a un archivo JSON para tener una copia de seguridad.</p>
+<button class="btn btn-primary" id="btn-exportar">📥 Exportar datos</button>
+<button class="btn btn-secondary" id="btn-importar">📤 Importar datos</button>
+<input type="file" id="input-importar" accept=".json" style="display:none;">
+<h3 style="margin-top:20px;">️ Zona Peligrosa</h3>
+<p style="color:#64748b;margin-bottom:10px;">Borra datos de la base de datos. Esta acción no se puede deshacer.</p>
+<button class="btn btn-danger" id="btn-reset">🗑️ Resetear Base de Datos</button>
+</div>
+</div>
+<div id="s8" class="seccion">
+<div class="card">
+<h2>🔍 Registro de Auditoría</h2>
+<p style="color:#64748b;margin-bottom:15px;">Registro permanente de todas las eliminaciones realizadas en el sistema.</p>
+<div class="stats">
+<div class="stat-card"><div class="numero" id="contador-auditoria">0</div><div class="etiqueta">Registros</div></div>
+</div>
+<table><thead><tr><th>Fecha Eliminación</th><th>Cliente</th><th>Servicio</th><th>Precio</th><th>Estado Pago</th><th>Motivo</th></tr></thead><tbody id="tb-auditoria"></tbody></table>
+</div>
+</div>
+<div id="modal-cobro">
+<div class="modal-content">
+<h3>💳 Registrar Cobro</h3>
+<div id="modal-cliente-info" style="margin-bottom:15px;padding:10px;background:#f0fdfa;border-radius:6px;"></div>
+<div style="text-align:center;margin-bottom:20px;"><strong style="font-size:1.5rem;color:#0d9488;">Importe: <span id="modal-importe">0€</span></strong></div>
+<h4 style="margin-bottom:10px;">Método de pago:</h4>
+<div class="metodo-pago" onclick="seleccionarMetodo('Efectivo', this)">💵 Efectivo</div>
+<div class="metodo-pago" onclick="seleccionarMetodo('Tarjeta', this)">💳 Tarjeta</div>
+<div class="metodo-pago" onclick="seleccionarMetodo('Bizum', this)">📱 Bizum</div>
+<div class="metodo-pago" onclick="seleccionarMetodo('Transferencia', this)">🏦 Transferencia</div>
+<div style="margin-top:20px;display:flex;gap:10px;">
+<button class="btn btn-primary" style="flex:1;" onclick="confirmarCobro()">✅ Confirmar Cobro</button>
+<button class="btn btn-secondary" style="flex:1;" onclick="cerrarModalCobro()"> Cancelar</button>
+</div>
+</div>
+</div>
+<div id="modal-password">
+    <div class="modal-content">
+        <h3>🔒 Eliminación de Cobro</h3>
+        <p style="color:#64748b;margin-bottom:15px;">Para eliminar este cobro, escribe <b>tu contraseña</b> (la misma con la que has entrado):</p>
+        <input type="password" id="password-input" placeholder="Contraseña..." onkeypress="if(event.key==='Enter') verificarPasswordCobro()">
+        <div id="password-error" class="error">❌ Contraseña incorrecta</div>
+        <div style="margin-top:20px;display:flex;gap:10px;">
+            <button class="btn btn-primary" style="flex:1;" onclick="verificarPasswordCobro()">✅ Confirmar</button>
+            <button class="btn btn-secondary" style="flex:1;" onclick="cerrarModalPassword()">❌ Cancelar</button>
+        </div>
+    </div>
+</div>
+<div id="banner-instalacion">
+<strong>📱 Instala Manos de Luz en tu dispositivo</strong><br>
+<button onclick="instalarApp()">Instalar</button>
+<button onclick="cerrarBannerInstalacion()">Ahora no</button>
+</div>
+<div id="estado"></div>
+</body>
+</html>
