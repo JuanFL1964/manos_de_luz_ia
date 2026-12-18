@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icono-192.png">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -18,32 +18,32 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; color: #1e293b; padding-bottom: 80px; }
 .header-container { position: sticky; top: 0; z-index: 100; }
-.header { background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%); color: white; padding: 20px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+.header { background: linear-gradient(135deg, #5c7a00 0%, #7fa200 100%); color: white; padding: 20px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
 .header h1 { font-size: 1.5rem; margin-bottom: 5px; }
 .reloj { font-size: 0.85rem; opacity: 0.9; }
 .nav { display: flex; overflow-x: auto; background: white; border-bottom: 2px solid #e2e8f0; position: sticky; top: 0; z-index: 99; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
 .nav button { flex: 1; min-width: 80px; padding: 12px 8px; border: none; background: white; color: #64748b; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.3s; border-bottom: 3px solid transparent; white-space: nowrap; }
-.nav button.active { color: #0d9488; border-bottom-color: #0d9488; background: #f0fdfa; }
+.nav button.active { color: #5c7a00; border-bottom-color: #5c7a00; background: #f4f9e6; }
 .nav button:hover { background: #f1f5f9; }
 .seccion { display: none; padding: 15px; max-width: 1200px; margin: 0 auto; }
 .seccion.active { display: block; }
 .card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-.card h2 { color: #0d9488; margin-bottom: 15px; font-size: 1.2rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+.card h2 { color: #5c7a00; margin-bottom: 15px; font-size: 1.2rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
 .card h3 { color: #475569; margin-bottom: 12px; font-size: 1rem; }
-.card.editando { border: 2px solid #0d9488; box-shadow: 0 4px 15px rgba(13, 148, 136, 0.2); }
+.card.editando { border: 2px solid #5c7a00; box-shadow: 0 4px 15px rgba(92, 122, 0, 0.2); }
 #card-cliente, #card-cita { scroll-margin-top: 180px; }
 .formulario-editando { animation: resaltarFormulario 2s ease-out; box-shadow: 0 0 20px rgba(245, 158, 11, 0.6); border: 2px solid #f59e0b !important; }
 @keyframes resaltarFormulario { 0% { background-color: #fef3c7; transform: scale(1.02); } 50% { background-color: #fde68a; } 100% { background-color: transparent; transform: scale(1); } }
 .form-group { margin-bottom: 12px; }
 .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: #475569; font-size: 0.85rem; }
 .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 1rem; transition: border 0.3s; }
-.form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #0d9488; box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1); }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #5c7a00; box-shadow: 0 0 0 3px rgba(92, 122, 0, 0.1); }
 .form-group input:disabled, .form-group select:disabled { background: #f1f5f9; cursor: not-allowed; opacity: 0.6; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
 .btn { padding: 12px 20px; border: none; border-radius: 6px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.3s; margin-right: 5px; }
-.btn-primary { background: #0d9488; color: white; }
-.btn-primary:hover { background: #0f766e; }
+.btn-primary { background: #5c7a00; color: white; }
+.btn-primary:hover { background: #4a6300; }
 .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
 .btn-secondary { background: #64748b; color: white; }
 .btn-secondary:hover { background: #475569; }
@@ -72,7 +72,7 @@ tr.pendiente-pago { background: #fffbeb; }
 tr.gratis { background: #fef3c7; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 15px; }
 .stat-card { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); text-align: center; }
-.stat-card .numero { font-size: 1.8rem; font-weight: bold; color: #0d9488; }
+.stat-card .numero { font-size: 1.8rem; font-weight: bold; color: #5c7a00; }
 .stat-card .etiqueta { font-size: 0.8rem; color: #64748b; margin-top: 5px; }
 .badge-fidelidad { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; margin-left: 8px; }
 .badge-fidelidad.listo { background: #f59e0b; color: white; }
@@ -82,11 +82,11 @@ tr.gratis { background: #fef3c7; }
 .alerta-regalo .icono { background: #f59e0b; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; }
 .alerta-regalo .texto { flex: 1; font-size: 0.9rem; }
 .progress-bar { width: 100%; height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin-top: 5px; }
-.progress-bar .fill { height: 100%; background: #0d9488; transition: width 0.5s; }
+.progress-bar .fill { height: 100%; background: #5c7a00; transition: width 0.5s; }
 .progress-bar .fill.completo { background: #f59e0b; }
 .info-fidelidad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
-.info-fidelidad .stat { text-align: center; padding: 10px; background: #f0fdfa; border-radius: 8px; }
-.info-fidelidad .stat .numero { font-size: 1.5rem; font-weight: bold; color: #0d9488; }
+.info-fidelidad .stat { text-align: center; padding: 10px; background: #f4f9e6; border-radius: 8px; }
+.info-fidelidad .stat .numero { font-size: 1.5rem; font-weight: bold; color: #5c7a00; }
 .info-fidelidad .stat .etiqueta { font-size: 0.75rem; color: #64748b; }
 #visualizador-horarios { display: none; background: white; border-radius: 12px; padding: 15px; margin-top: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
 #visualizador-horarios.activo { display: block; }
@@ -96,26 +96,26 @@ tr.gratis { background: #fef3c7; }
 .horario-slot.libre:hover { background: #a7f3d0; }
 .horario-slot.ocupado { background: #fee2e2; color: #991b1b; cursor: not-allowed; }
 .horario-slot.limpieza { background: #fef3c7; color: #92400e; cursor: not-allowed; }
-.horario-slot.seleccionado { background: #0d9488; color: white; font-weight: bold; }
+.horario-slot.seleccionado { background: #5c7a00; color: white; font-weight: bold; }
 #alerta-solapamiento { display: none; background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 6px; margin-top: 10px; font-weight: 600; }
 #alerta-solapamiento.visible { display: block; }
 #mensaje-solapamiento { font-weight: 600; }
-#info-precio { background: #f0fdfa; padding: 10px; border-radius: 6px; margin-top: 10px; display: none; }
-#precio-tarifa { font-size: 1.2rem; font-weight: bold; color: #0d9488; }
+#info-precio { background: #f4f9e6; padding: 10px; border-radius: 6px; margin-top: 10px; display: none; }
+#precio-tarifa { font-size: 1.2rem; font-weight: bold; color: #5c7a00; }
 #aviso-fidelidad { display: none; }
-#ficha-fidelidad { display: none; margin-top: 15px; padding: 15px; background: #f0fdfa; border-radius: 8px; }
+#ficha-fidelidad { display: none; margin-top: 15px; padding: 15px; background: #f4f9e6; border-radius: 8px; }
 #modal-cobro { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
 #modal-cobro.visible { display: flex; }
 .modal-content { background: white; padding: 25px; border-radius: 12px; max-width: 400px; width: 90%; }
-.modal-content h3 { color: #0d9488; margin-bottom: 15px; }
+.modal-content h3 { color: #5c7a00; margin-bottom: 15px; }
 .metodo-pago { padding: 12px; margin: 8px 0; border: 2px solid #e2e8f0; border-radius: 8px; cursor: pointer; text-align: center; font-weight: 600; transition: all 0.3s; }
-.metodo-pago:hover { border-color: #0d9488; background: #f0fdfa; }
-.metodo-pago.selected { border-color: #0d9488; background: #f0fdfa; color: #0d9488; }
-#estado { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0d9488; color: white; padding: 12px 24px; border-radius: 8px; font-weight: 600; z-index: 1000; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+.metodo-pago:hover { border-color: #5c7a00; background: #f4f9e6; }
+.metodo-pago.selected { border-color: #5c7a00; background: #f4f9e6; color: #5c7a00; }
+#estado { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #5c7a00; color: white; padding: 12px 24px; border-radius: 8px; font-weight: 600; z-index: 1000; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
 #estado.visible { display: block; animation: slideUp 0.3s ease; }
 @keyframes slideUp { from { transform: translate(-50%, 100px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
-#banner-instalacion { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #0d9488; color: white; padding: 15px; text-align: center; z-index: 1000; }
-#banner-instalacion button { background: white; color: #0d9488; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; margin: 5px; cursor: pointer; }
+#banner-instalacion { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #5c7a00; color: white; padding: 15px; text-align: center; z-index: 1000; }
+#banner-instalacion button { background: white; color: #5c7a00; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; margin: 5px; cursor: pointer; }
 .grafico-container { position: relative; height: 400px; margin-top: 15px; }
 .grafico-container-pequeno { position: relative; height: 300px; margin-top: 15px; }
 .filtros-container { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; align-items: flex-end; }
@@ -126,76 +126,79 @@ tr.gratis { background: #fef3c7; }
 .activo { opacity: 1; pointer-events: auto; }
 #duracion-container { margin-top: 10px; padding: 10px; background: #f8fafc; border-radius: 6px; }
 #duracion-container label { display: inline-block; margin-right: 15px; cursor: pointer; }
-#label-gratis { margin-top: 10px; display: inline-block; padding: 10px; background: #f0fdfa; border-radius: 6px; cursor: pointer; }
+#label-gratis { margin-top: 10px; display: inline-block; padding: 10px; background: #f4f9e6; border-radius: 6px; cursor: pointer; }
 #label-gratis.deshabilitado { opacity: 0.5; cursor: not-allowed; }
 #label-gratis.activo { opacity: 1; cursor: pointer; }
 #modal-password { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
 #modal-password.visible { display: flex; }
 #modal-password .modal-content { background: white; padding: 30px; border-radius: 12px; max-width: 400px; width: 90%; }
-#modal-password h3 { color: #0d9488; margin-bottom: 15px; }
+#modal-password h3 { color: #5c7a00; margin-bottom: 15px; }
 #modal-password input { width: 100%; padding: 12px; border: 2px solid #d1d5db; border-radius: 6px; font-size: 1rem; margin: 15px 0; }
-#modal-password input:focus { outline: none; border-color: #0d9488; }
+#modal-password input:focus { outline: none; border-color: #5c7a00; }
 #modal-password .error { color: #ef4444; font-size: 0.9rem; margin-top: 10px; display: none; }
 #modal-password .error.visible { display: block; }
 @media (max-width: 768px) { .form-row, .form-row-3 { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, 1fr); } .info-fidelidad { grid-template-columns: 1fr; } table { font-size: 0.75rem; } th, td { padding: 6px 4px; } }
 /* ===== Diseño renovado (Manos de Luz IA) ===== */
-:root { --verde:#0f766e; --verde2:#14b8a6; --verde-claro:#f0fdfa; --oro:#d97706; --fondo:#f5f3ef; --texto:#1f2937; --suave:#6b7280; --borde:#e7e5e4; --radio:16px; }
+:root { --verde:#5c7a00; --verde2:#7fa200; --verde-claro:#f4f9e6; --rosa:#e6198a; --rosa-claro:#fdeef6; --oro:#d97706; --fondo:#fafaf7; --texto:#1f2937; --suave:#6b7280; --borde:#e7e5e4; --radio:16px; }
 body { background: var(--fondo); color: var(--texto); font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
-.header { background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #2dd4bf 100%); padding: 18px 20px 20px; position: relative; overflow: hidden; }
-.header::after { content:""; position:absolute; right:-60px; top:-60px; width:220px; height:220px; border-radius:50%; background: radial-gradient(circle, rgba(253,230,138,.45) 0%, rgba(253,230,138,0) 70%); pointer-events:none; }
-.header h1 { font-size: 1.6rem; letter-spacing: .3px; font-weight: 700; }
+.header { background: #fff; color: var(--texto); padding: 14px 20px 16px; position: relative; overflow: hidden; border-bottom: 4px solid transparent; border-image: linear-gradient(90deg, var(--verde2), var(--rosa)) 1; }
+.header::after { content:""; position:absolute; right:-60px; top:-60px; width:220px; height:220px; border-radius:50%; background: radial-gradient(circle, rgba(230,25,138,.10) 0%, rgba(230,25,138,0) 70%); pointer-events:none; }
+.header h1 { font-size: 1.35rem; letter-spacing: .3px; font-weight: 700; color: var(--rosa); margin: 2px 0 2px; }
+.logo-cabecera { height: 64px; display:block; margin: 0 auto; }
+.reloj { color: var(--suave); }
 .reloj { opacity: .95; }
-#reloj-hora { font-variant-numeric: tabular-nums; font-size: 1.05rem; font-weight: 600; }
+#reloj-hora { font-variant-numeric: tabular-nums; font-size: 1.05rem; font-weight: 600; color: var(--verde); }
 .barra-usuario { display:flex; justify-content:flex-end; align-items:center; gap:8px; font-size:.78rem; margin-bottom:6px; position:relative; z-index:1; }
-.barra-usuario span { opacity:.9; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:60vw; }
-.barra-usuario button { background: rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.45); border-radius:999px; padding:4px 12px; font-size:.75rem; font-weight:600; cursor:pointer; }
-.barra-usuario button:hover { background: rgba(255,255,255,.3); }
+.barra-usuario span { color: var(--suave); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:60vw; }
+.barra-usuario button { background: #fff; color: var(--rosa); border:1px solid #f9a8d4; border-radius:999px; padding:4px 12px; font-size:.75rem; font-weight:600; cursor:pointer; }
+.barra-usuario button:hover { background: var(--rosa-claro); }
 .nav { gap:4px; padding:6px; border-bottom:1px solid var(--borde); background: rgba(255,255,255,.95); backdrop-filter: blur(6px); }
 .nav button { border-radius: 10px; border-bottom: none; padding: 10px 8px; font-size: .82rem; transition: background .2s, color .2s; }
-.nav button.active { background: var(--verde); color: #fff; box-shadow: 0 2px 6px rgba(15,118,110,.3); }
+.nav button.active { background: var(--verde); color: #fff; box-shadow: 0 2px 6px rgba(92,122,0,.3); }
 .nav button:hover:not(.active) { background: var(--verde-claro); color: var(--verde); }
 .seccion { padding: 18px 14px; }
 .card { border-radius: var(--radio); padding: 22px; border: 1px solid var(--borde); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 18px rgba(28,25,23,.05); }
 .card h2 { color: var(--verde); font-size: 1.15rem; border-bottom: none; padding-bottom: 0; margin-bottom: 16px; display:flex; align-items:center; gap:8px; }
-.card h2::after { content:""; flex:1; height:2px; background: linear-gradient(90deg, #ccfbf1, transparent); border-radius:2px; }
+.card h2::after { content:""; flex:1; height:2px; background: linear-gradient(90deg, #f9a8d4, transparent); border-radius:2px; }
 .form-group label { color: #44403c; font-size: .82rem; }
 .form-group input, .form-group select, .form-group textarea, .filtros-container select, .filtros-container input, #busqueda-clientes { border-radius: 10px; border: 1px solid #d6d3d1; background: #fff; padding: 11px 12px; }
-.form-group input:focus, .form-group select:focus, .form-group textarea:focus, #busqueda-clientes:focus { border-color: var(--verde2); box-shadow: 0 0 0 4px rgba(20,184,166,.15); outline:none; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus, #busqueda-clientes:focus { border-color: var(--verde2); box-shadow: 0 0 0 4px rgba(127,162,0,.18); outline:none; }
 .btn { border-radius: 10px; transition: transform .1s, box-shadow .2s, background .2s; }
 .btn:active:not(:disabled) { transform: scale(.98); }
-.btn-primary { background: var(--verde); box-shadow: 0 2px 8px rgba(15,118,110,.25); }
-.btn-primary:hover { background: #115e59; }
+.btn-primary { background: var(--verde); box-shadow: 0 2px 8px rgba(92,122,0,.25); }
+.btn-primary:hover { background: #4a6300; }
 .btn-editar, .btn-eliminar, .btn-whatsapp, .btn-whatsapp-final, .btn-gratis, .btn-cobrar { border-radius: 8px; padding: 6px 11px; font-weight: 600; }
 table { border-collapse: separate; border-spacing: 0; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
 th { background: #fafaf9; color: #57534e; font-size: .72rem; letter-spacing: .4px; border-bottom: 1px solid var(--borde); }
 td { border-bottom: 1px solid #f5f5f4; }
 tr:last-child td { border-bottom: none; }
-tbody tr:hover { background: #f0fdfa; }
+tbody tr:hover { background: var(--verde-claro); }
 .stat-card { border-radius: 14px; border: 1px solid var(--borde); box-shadow: 0 4px 12px rgba(28,25,23,.04); position: relative; overflow: hidden; padding: 18px 12px; }
-.stat-card::before { content:""; position:absolute; left:0; top:0; right:0; height:4px; background: linear-gradient(90deg, var(--verde2), #fcd34d); }
+.stat-card::before { content:""; position:absolute; left:0; top:0; right:0; height:4px; background: linear-gradient(90deg, var(--verde2), var(--rosa)); }
 .stat-card .numero { color: var(--verde); font-variant-numeric: tabular-nums; }
 .horario-slot { border-radius: 8px; padding: 9px 4px; font-weight: 600; }
-.horario-slot.seleccionado { background: var(--verde); box-shadow: 0 2px 6px rgba(15,118,110,.35); }
+.horario-slot.seleccionado { background: var(--verde); box-shadow: 0 2px 6px rgba(92,122,0,.35); }
 .modal-content, #modal-password .modal-content { border-radius: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
 #modal-cobro, #modal-password { backdrop-filter: blur(3px); }
 .metodo-pago { border-radius: 12px; }
-#estado { border-radius: 999px; background: #134e4a; }
-#banner-instalacion { background: #134e4a; }
+#estado { border-radius: 999px; background: var(--verde); }
+#banner-instalacion { background: var(--verde); }
 /* Pantalla de entrada */
-#pantalla-login { display:none; position:fixed; inset:0; z-index:2000; align-items:center; justify-content:center; padding:20px; background: radial-gradient(circle at 80% 10%, rgba(253,230,138,.55), transparent 45%), linear-gradient(160deg, #0f766e 0%, #0d9488 50%, #5eead4 100%); }
+#pantalla-login { display:none; position:fixed; inset:0; z-index:2000; align-items:center; justify-content:center; padding:20px; background: radial-gradient(circle at 85% 10%, rgba(230,25,138,.22), transparent 45%), radial-gradient(circle at 10% 90%, rgba(127,162,0,.25), transparent 50%), #fbfaf6; }
 body.sin-sesion #pantalla-login { display:flex; }
 body.sin-sesion .header-container, body.sin-sesion .seccion, body.sin-sesion #banner-instalacion { display:none !important; }
-.login-caja { background:#fff; width:100%; max-width:380px; border-radius:22px; padding:32px 28px 24px; box-shadow: 0 25px 60px rgba(0,0,0,.25); display:flex; flex-direction:column; }
-.login-logo { font-size:2.4rem; text-align:center; }
-.login-caja h1 { text-align:center; color: var(--verde); font-size:1.6rem; margin-top:6px; }
+.login-caja { background:#fff; width:100%; max-width:380px; border-radius:22px; padding:32px 28px 24px; box-shadow: 0 20px 50px rgba(28,25,23,.12); border:1px solid #eee; display:flex; flex-direction:column; }
+.login-logo { text-align:center; }
+.login-logo img { width: 190px; max-width: 70%; }
+.login-caja h1 { display:none; }
 .login-sub { text-align:center; color: var(--suave); font-size:.9rem; margin-bottom:22px; }
 .login-caja label { font-size:.82rem; font-weight:600; color:#44403c; margin: 10px 0 6px; }
 .login-caja input { padding:13px 14px; border:1px solid #d6d3d1; border-radius:12px; font-size:1rem; }
-.login-caja input:focus { outline:none; border-color: var(--verde2); box-shadow: 0 0 0 4px rgba(20,184,166,.15); }
+.login-caja input:focus { outline:none; border-color: var(--verde2); box-shadow: 0 0 0 4px rgba(127,162,0,.18); }
 #login-error { display:none; margin-top:12px; background:#fef2f2; color:#b91c1c; padding:10px 12px; border-radius:10px; font-size:.88rem; }
 #login-btn { margin:18px 0 0; padding:14px; font-size:1rem; width:100%; }
-.login-olvido { margin-top:14px; background:none; border:none; color: var(--verde); font-size:.88rem; cursor:pointer; text-decoration: underline; }
-@media (max-width: 768px) { .card { padding: 16px; } .header h1 { font-size: 1.35rem; } }
+.login-olvido { margin-top:14px; background:none; border:none; color: var(--rosa); font-size:.88rem; cursor:pointer; text-decoration: underline; }
+@media (max-width: 768px) { .card { padding: 16px; } .logo-cabecera { height: 52px; } }
 </style>
 <script>
 const firebaseConfig = {
@@ -226,7 +229,7 @@ var deferredPrompt = null;
 var cobroEliminarPendiente = null;
 var intentosFallidos = 0;
 var CAMILLAS = ['Camilla1', 'Camilla2'];
-var COLORES_CAMILLAS = { 'Camilla1': '#ef4444', 'Camilla2': '#8b5cf6', 'Luz': '#ef4444', 'Laura': '#8b5cf6' };
+var COLORES_CAMILLAS = { 'Camilla1': '#e6198a', 'Camilla2': '#5c7a00', 'Luz': '#e6198a', 'Laura': '#5c7a00' };
 var tarifasPorDefecto = {
     'relajante_60': 50, 'relajante_90': 75, 'relajante_120': 100,
     'terapeutico_60': 50, 'terapeutico_90': 75, 'terapeutico_120': 100,
@@ -693,7 +696,7 @@ function mostrarFichaFidelidad(clienteId) {
     html += '<div class="info-fidelidad">';
     html += '<div class="stat"><div class="numero">' + puntos.toFixed(1) + '</div><div class="etiqueta">Puntos actuales</div></div>';
     html += '<div class="stat"><div class="numero">' + (tieneDerecho ? 0 : restantes.toFixed(1)) + '</div><div class="etiqueta">Faltan para gratis</div></div>';
-    html += '<div class="stat"><div class="numero" style="color:' + (tieneDerecho ? '#f59e0b' : '#0d9488') + ';">' + (tieneDerecho ? 'SÍ' : 'NO') + '</div><div class="etiqueta">Masaje gratis disponible</div></div>';
+    html += '<div class="stat"><div class="numero" style="color:' + (tieneDerecho ? '#f59e0b' : '#5c7a00') + ';">' + (tieneDerecho ? 'SÍ' : 'NO') + '</div><div class="etiqueta">Masaje gratis disponible</div></div>';
     html += '</div>';
     html += '<div class="progress-bar" style="margin-top:15px;"><div class="fill ' + (tieneDerecho ? 'completo' : '') + '" style="width:' + (tieneDerecho ? 100 : (puntos % 10) * 10) + '%"></div></div>';
     if (tieneDerecho) {
@@ -702,8 +705,8 @@ function mostrarFichaFidelidad(clienteId) {
         html += '<p style="margin:10px 0 0 0;font-size:14px;color:#64748b;">Al agendar la cita, marca la casilla "Es masaje GRATIS" y los puntos se restarán 10 automáticamente.</p>';
         html += '</div>';
     } else {
-        html += '<div style="margin-top:15px;padding:15px;background:#f0fdfa;border-radius:8px;text-align:center;">';
-        html += '<strong style="color:#0d9488;font-size:1rem;">Le faltan ' + restantes.toFixed(1) + ' puntos para el siguiente masaje gratis</strong>';
+        html += '<div style="margin-top:15px;padding:15px;background:#f4f9e6;border-radius:8px;text-align:center;">';
+        html += '<strong style="color:#5c7a00;font-size:1rem;">Le faltan ' + restantes.toFixed(1) + ' puntos para el siguiente masaje gratis</strong>';
         html += '</div>';
     }
     html += '<div id="editor-fidelidad" style="display:none;margin-top:20px;padding:15px;background:#fef3c7;border-radius:8px;">';
@@ -1653,7 +1656,7 @@ window.onload = function() {
 <body class="sin-sesion">
 <div id="pantalla-login">
   <form id="login-form" class="login-caja" autocomplete="on">
-    <div class="login-logo">✋✨</div>
+    <div class="login-logo"><img src="logo.png" onerror="this.onerror=null;this.src='https://manosluz.com/wp-content/uploads/2023/08/manosluz.com-logo.png'" alt="Manos de Luz"></div>
     <h1>Manos de Luz</h1>
     <p class="login-sub">Gestión del centro</p>
     <label for="login-email">Correo electrónico</label>
@@ -1668,7 +1671,8 @@ window.onload = function() {
 <div class="header-container">
 <div class="header">
 <div class="barra-usuario"><span id="usuario-sesion"></span><button onclick="salir()" title="Cerrar sesión">Salir</button></div>
-<h1>✋ Manos de Luz</h1>
+<img src="logo.png" onerror="this.onerror=null;this.src='https://manosluz.com/wp-content/uploads/2023/08/manosluz.com-logo.png'" alt="Manos de Luz" class="logo-cabecera">
+<h1 style="position:absolute;left:-9999px">Manos de Luz</h1>
 <div class="reloj">
 <div id="reloj-fecha"></div>
 <div id="reloj-hora"></div>
@@ -1929,8 +1933,8 @@ window.onload = function() {
 <div id="modal-cobro">
 <div class="modal-content">
 <h3>💳 Registrar Cobro</h3>
-<div id="modal-cliente-info" style="margin-bottom:15px;padding:10px;background:#f0fdfa;border-radius:6px;"></div>
-<div style="text-align:center;margin-bottom:20px;"><strong style="font-size:1.5rem;color:#0d9488;">Importe: <span id="modal-importe">0€</span></strong></div>
+<div id="modal-cliente-info" style="margin-bottom:15px;padding:10px;background:#f4f9e6;border-radius:6px;"></div>
+<div style="text-align:center;margin-bottom:20px;"><strong style="font-size:1.5rem;color:#5c7a00;">Importe: <span id="modal-importe">0€</span></strong></div>
 <h4 style="margin-bottom:10px;">Método de pago:</h4>
 <div class="metodo-pago" onclick="seleccionarMetodo('Efectivo', this)">💵 Efectivo</div>
 <div class="metodo-pago" onclick="seleccionarMetodo('Tarjeta', this)">💳 Tarjeta</div>
